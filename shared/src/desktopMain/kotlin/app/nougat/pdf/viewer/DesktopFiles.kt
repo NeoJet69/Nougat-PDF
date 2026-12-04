@@ -59,6 +59,19 @@ class DesktopFiles(private val frame: () -> Frame?) : PlatformFiles {
         return SavedFile(target.absolutePath, target.name)
     }
 
+    override suspend fun saveBytes(bytes: ByteArray, suggestedName: String, mime: String): SavedFile? {
+        val dialog = FileDialog(frame(), tr(Str.SaveAs).trimEnd('…'), FileDialog.SAVE).apply {
+            file = suggestedName
+            isVisible = true
+        }
+        val name = dialog.file ?: return null
+        val chosen = File(dialog.directory, name)
+        val ext = suggestedName.substringAfterLast('.', "")
+        val target = if (chosen.name.contains('.') || ext.isEmpty()) chosen else File(chosen.parentFile, chosen.name + "." + ext)
+        withContext(Dispatchers.IO) { target.writeBytes(bytes) }
+        return SavedFile(target.absolutePath, target.name)
+    }
+
     override val localTransfer: LocalTransfer by lazy { DesktopTransfer() }
 
     /** Le scanner ou l'imprimante multifonction branche a l'ordinateur (Windows, WIA). */

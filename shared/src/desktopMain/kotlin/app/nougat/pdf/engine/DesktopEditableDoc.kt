@@ -1,6 +1,7 @@
 package app.nougat.pdf.engine
 
 import org.apache.pdfbox.Loader
+import org.apache.pdfbox.multipdf.LayerUtility
 import org.apache.pdfbox.multipdf.PDFMergerUtility
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
@@ -47,6 +48,13 @@ internal fun createWithPdfBox(dst: String, block: (EditableDoc) -> Unit) {
 
 private class DesktopEditableDoc(private val doc: PDDocument, private var password: String?) : EditableDoc {
     private val sources = ArrayList<PDDocument>()
+
+    /** Droits a appliquer en enregistrant (null : seulement [password]). */
+    private var protection: PdfProtection? = null
+
+    /** Un document deja limite (copie interdite...) garde ses droits quand on le modifie. */
+    private val inherited: AccessPermission? =
+        if (doc.isEncrypted && !doc.currentAccessPermission.isOwnerPermission) doc.currentAccessPermission else null
     private val font by lazy { PDType1Font(Standard14Fonts.FontName.HELVETICA) }
     private val translationFonts by lazy { TranslationFonts(doc) }
 
@@ -109,6 +117,12 @@ private class DesktopEditableDoc(private val doc: PDDocument, private var passwo
 
     override fun setPassword(password: String?) {
         this.password = password
+        this.protection = null
+    }
+
+    override fun setProtection(protection: PdfProtection?) {
+        this.password = protection?.openPassword
+        this.protection = protection ?: PdfProtection(null)
     }
 
     override fun replaceText(block: TextBlock, newText: String): TextEditResult =
@@ -139,10 +153,29 @@ private class DesktopEditableDoc(private val doc: PDDocument, private var passwo
 
     fun applySecurity() {
         val pwd = password
-        if (pwd.isNullOrEmpty()) {
-            if (doc.isEncrypted) doc.isAllSecurityToBeRemoved = true
-        } else {
-            doc.protect(StandardProtectionPolicy(pwd, pwd, AccessPermission()).apply { encryptionKeyLength = 256 })
+        val p = protection
+        // Droits limites : le mot de passe du proprietaire est different et aleatoire, sinon
+        // n'importe qui pourrait lever les limites avec le mot de passe d'ouverture.
+        val rights: AccessPermission? = when {
+            p != null && p.restricted -> AccessPermission().apply {
+                setCanPrint(p.allowPrint)
+                setCanPrintFaithful(p.allowPrint)
+                setCanExtractContent(p.allowCopy)
+                setCanModify(p.allowEdit)
+                setCanModifyAnnotations(p.allowEdit)
+                setCanFillInForm(p.allowEdit)
+                setCanAssembleDocument(p.allowEdit)
+            }
+            p == null && inherited != null -> inherited
+            else -> null
+        }
+        when {
+            rights != null -> {
+                val owner = java.util.UUID.randomUUID().toString()
+                doc.protect(StandardProtectionPolicy(owner, pwd.orEmpty(), rights).apply { encryptionKeyLength = 256 })
+            }
+            pwd.isNullOrEmpty() -> if (doc.isEncrypted) doc.isAllSecurityToBeRemoved = true
+            else -> doc.protect(StandardProtectionPolicy(pwd, pwd, AccessPermission()).apply { encryptionKeyLength = 256 })
         }
     }
 
@@ -236,6 +269,60 @@ private class DesktopEditableDoc(private val doc: PDDocument, private var passwo
             cs.newLineAtOffset(x, baseline)
             cs.showText(safe)
             cs.endText()
+        }
+
+        override fun rotatedText(cx: Float, cy: Float, angle: Float, text: String, size: Float, argb: Int, opacity: Float, font: FontKind) {
+            val f = fontOf(font)
+            val t = safe(f, text)
+            val w = runCatching { f.getStringWidth(t) / 1000f * size }.getOrDefault(t.length * size * 0.5f)
+            withOpacity(opacity) {
+                cs.beginText()
+                cs.setFont(f, size)
+                cs.setNonStrokingColor(red(argb), green(argb), blue(argb))
+                val m = Matrix.getRotateInstance(Math.toRadians(angle.toDouble()), cx, cy)
+                m.translate(-w / 2f, -size * 0.35f)
+                cs.setTextMatrix(m)
+                cs.showText(t)
+                cs.endText()
+            }
+        }
+
+        private val images = HashMap<String, PDImageXObject?>()
+        private fun imageOf(path: String) = images.getOrPut(path) { runCatching { PDImageXObject.createFromFileByContent(File(path), doc) }.getOrNull() }
+
+        override fun imageSize(path: String): Pair<Int, Int>? = imageOf(path)?.let { it.width to it.height }
+
+        private fun frameMatrix(frame: WatermarkFrame, w: Float, h: Float, x0: Float = 0f, y0: Float = 0f): Matrix {
+            val m = Matrix.getTranslateInstance(frame.cx, frame.cy)
+            m.rotate(Math.toRadians(frame.angle.toDouble()))
+            m.scale(frame.width / w, frame.height / h)
+            m.translate(-w / 2f - x0, -h / 2f - y0)
+            return m
+        }
+
+        override fun image(path: String, frame: WatermarkFrame, opacity: Float) {
+            val img = imageOf(path) ?: return
+            withOpacity(opacity) { cs.drawImage(img, frameMatrix(frame, 1f, 1f)) }
+        }
+
+        private val forms = HashMap<String, org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject?>()
+        private fun formOf(path: String, index: Int) = forms.getOrPut("$index:$path") {
+            runCatching {
+                val other = Loader.loadPDF(File(path))
+                sources.add(other)
+                LayerUtility(doc).importPageAsForm(other, index.coerceIn(0, other.numberOfPages - 1))
+            }.getOrNull()
+        }
+
+        override fun pdfPageSize(path: String, index: Int): Pair<Float, Float>? = formOf(path, index)?.bBox?.let { it.width to it.height }
+
+        override fun pdfPage(path: String, index: Int, frame: WatermarkFrame, opacity: Float) {
+            val form = formOf(path, index) ?: return
+            val box = form.bBox
+            withOpacity(opacity) {
+                cs.transform(frameMatrix(frame, box.width, box.height, box.lowerLeftX, box.lowerLeftY))
+                cs.drawForm(form)
+            }
         }
     }
 }

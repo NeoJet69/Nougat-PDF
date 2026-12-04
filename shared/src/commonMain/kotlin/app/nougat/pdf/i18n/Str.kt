@@ -100,4 +100,7 @@ enum class Str {
     TransferPageSent, TransferPageFailed, TransferPageGet, TransferTrouble, MoveLeft, MoveRight,
     MoveUp, MoveDown, MoveApply, MovingText, LinesMoved, ScanAnotherPage,
     ScanDocumentHintDesktop, ScannerUnavailableDesktop, MoveOverlap,
+    ExportEpub, ExportingEpub, EpubSaved,
+    Watermark, WmText, WmImage, WmPdf, WmDefaultText, WmChoose, WmNoFile, WmPdfPage, WmPosition, WmOpacity, WmSize, WmPages, WmPagesInvalid, WmApply, AddingWatermark, WatermarkAdded, WmDiagonal, WmCenter, WmTop, WmBottom, WmTopLeft, WmTopRight, WmBottomLeft, WmBottomRight, WmTiled, ProtectOpenPassword, ProtectRights, ProtectAllowPrint, ProtectAllowCopy, ProtectAllowEdit, ProtectRightsHint, ProtectNothing, ProtectedDone,
+    ZoneOcr, ZoneOcrHint, ZoneOcrWorking, ZoneOcrNothing, ZoneOcrCopy, ZoneOcrCopied, ZoneOcrAdd, ZoneOcrAgain,
 }

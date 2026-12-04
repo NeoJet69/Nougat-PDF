@@ -1,0 +1,228 @@
+package app.nougat.pdf.engine
+
+/*
+ * Livre numerique EPUB 3 a partir du Markdown d'un PDF (idee reprise de PDF Craft) : un chapitre
+ * par titre de premier ou deuxieme niveau, table des matieres, texte qui s'adapte a l'ecran de la
+ * liseuse. Tout est ecrit ici, sans bibliotheque : le fichier est une archive ZIP « stockee ».
+ */
+object EpubWriter {
+    /** Un chapitre : son titre et ses blocs. */
+    internal class Chapter(val title: String, val blocks: List<MdBlock>)
+
+    /** Le fichier EPUB (octets) du texte Markdown [markdown], intitule [title], en langue [language]. */
+    fun build(markdown: String, title: String, language: String, id: String): ByteArray {
+        val chapters = chapters(MarkdownParser.parse(markdown), title)
+        val zip = StoredZip()
+        // Le fichier « mimetype » doit etre le premier, non compresse.
+        zip.add("mimetype", "application/epub+zip".encodeToByteArray())
+        zip.add(
+            "META-INF/container.xml",
+            """<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>
+""".encodeToByteArray(),
+        )
+        val lang = xml(language.ifBlank { "fr" })
+        val manifest = StringBuilder()
+        val spine = StringBuilder()
+        val nav = StringBuilder()
+        chapters.forEachIndexed { i, ch ->
+            val file = "chap${i + 1}.xhtml"
+            zip.add("OEBPS/$file", page(ch.title, lang, html(ch.blocks)).encodeToByteArray())
+            manifest.append("    <item id=\"c${i + 1}\" href=\"$file\" media-type=\"application/xhtml+xml\"/>\n")
+            spine.append("    <itemref idref=\"c${i + 1}\"/>\n")
+            nav.append("      <li><a href=\"$file\">${xml(ch.title)}</a></li>\n")
+        }
+        zip.add("OEBPS/style.css", CSS.encodeToByteArray())
+        zip.add(
+            "OEBPS/nav.xhtml",
+            page(title, lang, "<nav epub:type=\"toc\" id=\"toc\">\n    <h1>${xml(title)}</h1>\n    <ol>\n$nav    </ol>\n  </nav>").encodeToByteArray(),
+        )
+        zip.add(
+            "OEBPS/content.opf",
+            """<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="$lang">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="bookid">urn:nougat:${xml(id)}</dc:identifier>
+    <dc:title>${xml(title)}</dc:title>
+    <dc:language>$lang</dc:language>
+    <dc:creator>Nougat PDF</dc:creator>
+    <meta property="dcterms:modified">2026-01-01T00:00:00Z</meta>
+  </metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="css" href="style.css" media-type="text/css"/>
+$manifest  </manifest>
+  <spine>
+$spine  </spine>
+</package>
+""".encodeToByteArray(),
+        )
+        return zip.bytes()
+    }
+
+    /** Coupe les blocs en chapitres aux titres # et ## ; ce qui precede le premier titre est l'introduction. */
+    internal fun chapters(blocks: List<MdBlock>, bookTitle: String): List<Chapter> {
+        val result = ArrayList<Chapter>()
+        var title = bookTitle
+        var current = ArrayList<MdBlock>()
+        val split = if (blocks.any { it is MdBlock.Heading && it.level == 1 } && blocks.count { it is MdBlock.Heading && it.level == 1 } >= 2) 1 else 2
+        for (b in blocks) {
+            if (b is MdBlock.Heading && b.level <= split) {
+                if (current.isNotEmpty()) result.add(Chapter(title, current))
+                title = b.spans.joinToString("") { it.text }.ifBlank { bookTitle }
+                current = ArrayList()
+            }
+            current.add(b)
+        }
+        if (current.isNotEmpty() || result.isEmpty()) result.add(Chapter(title, current))
+        return result
+    }
+
+    internal fun html(blocks: List<MdBlock>): String {
+        val out = StringBuilder()
+        var list: String? = null
+        fun closeList() {
+            if (list != null) out.append("  </").append(list).append(">\n")
+            list = null
+        }
+        for (b in blocks) {
+            val wanted = (b as? MdBlock.ListItem)?.let { if (it.marker.first().isDigit()) "ol" else "ul" }
+            if (wanted != list) {
+                closeList()
+                if (wanted != null) out.append("  <").append(wanted).append(">\n")
+                list = wanted
+            }
+            when (b) {
+                is MdBlock.Heading -> out.append("  <h${b.level}>").append(spans(b.spans)).append("</h${b.level}>\n")
+                is MdBlock.Paragraph -> out.append("  <p>").append(spans(b.spans)).append("</p>\n")
+                is MdBlock.ListItem -> out.append("    <li>").append(spans(b.spans)).append("</li>\n")
+                is MdBlock.Quote -> out.append("  <blockquote><p>").append(spans(b.spans)).append("</p></blockquote>\n")
+                is MdBlock.Code -> out.append("  <pre><code>").append(xml(b.lines.joinToString("\n"))).append("</code></pre>\n")
+                is MdBlock.Rule -> out.append("  <hr/>\n")
+                is MdBlock.Table -> {
+                    out.append("  <table>\n")
+                    b.rows.forEachIndexed { r, row ->
+                        val tag = if (r == 0) "th" else "td"
+                        out.append("    <tr>")
+                        row.forEach { cell -> out.append("<$tag>").append(spans(cell)).append("</$tag>") }
+                        out.append("</tr>\n")
+                    }
+                    out.append("  </table>\n")
+                }
+            }
+        }
+        closeList()
+        return out.toString()
+    }
+
+    private fun spans(spans: List<MdSpan>): String = spans.joinToString("") { s ->
+        val t = xml(s.text)
+        when (s.font) {
+            FontKind.Bold -> "<strong>$t</strong>"
+            FontKind.Italic -> "<em>$t</em>"
+            FontKind.BoldItalic -> "<strong><em>$t</em></strong>"
+            FontKind.Mono -> "<code>$t</code>"
+            FontKind.Regular -> t
+        }
+    }
+
+    private fun page(title: String, lang: String, body: String) = """<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="$lang" lang="$lang">
+<head>
+  <meta charset="UTF-8"/>
+  <title>${xml(title)}</title>
+  <link rel="stylesheet" type="text/css" href="style.css"/>
+</head>
+<body>
+$body
+</body>
+</html>
+"""
+
+    internal fun xml(s: String) = buildString(s.length) {
+        for (c in s) when (c) {
+            '&' -> append("&amp;")
+            '<' -> append("&lt;")
+            '>' -> append("&gt;")
+            '"' -> append("&quot;")
+            else -> if (c < ' ' && c != '\n' && c != '\t') append(' ') else append(c)
+        }
+    }
+
+    private const val CSS = """body { font-family: serif; line-height: 1.5; margin: 0 4%; }
+h1, h2, h3 { font-family: sans-serif; line-height: 1.2; }
+p { margin: 0 0 0.8em 0; text-align: justify; }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid #999; padding: 0.2em 0.5em; }
+pre { white-space: pre-wrap; font-size: 0.9em; }
+blockquote { margin-left: 1.5em; font-style: italic; }
+"""
+}
+
+/** Archive ZIP sans compression (methode « stockee »), suffisante pour un EPUB. */
+class StoredZip {
+    private class Entry(val name: ByteArray, val crc: Int, val size: Int, val offset: Int)
+
+    private val data = ByteBuilder()
+    private val entries = ArrayList<Entry>()
+
+    fun add(name: String, content: ByteArray) {
+        val n = name.encodeToByteArray()
+        val crc = crc32(content)
+        val offset = data.size
+        data.int(0x04034b50); data.short(20); data.short(0x0800); data.short(0) // signature, version, UTF-8, stockee
+        data.short(0); data.short(0x21) // heure, date (1980-01-01)
+        data.int(crc); data.int(content.size); data.int(content.size)
+        data.short(n.size); data.short(0)
+        data.bytes(n); data.bytes(content)
+        entries.add(Entry(n, crc, content.size, offset))
+    }
+
+    fun bytes(): ByteArray {
+        val start = data.size
+        for (e in entries) {
+            data.int(0x02014b50); data.short(20); data.short(20); data.short(0x0800); data.short(0)
+            data.short(0); data.short(0x21)
+            data.int(e.crc); data.int(e.size); data.int(e.size)
+            data.short(e.name.size); data.short(0); data.short(0); data.short(0); data.short(0); data.int(0)
+            data.int(e.offset)
+            data.bytes(e.name)
+        }
+        val dirSize = data.size - start
+        data.int(0x06054b50); data.short(0); data.short(0); data.short(entries.size); data.short(entries.size)
+        data.int(dirSize); data.int(start); data.short(0)
+        return data.toByteArray()
+    }
+
+    private class ByteBuilder {
+        private var buf = ByteArray(4096)
+        var size = 0
+            private set
+
+        private fun ensure(n: Int) {
+            if (size + n > buf.size) buf = buf.copyOf(maxOf(buf.size * 2, size + n))
+        }
+
+        fun short(v: Int) { ensure(2); buf[size++] = v.toByte(); buf[size++] = (v shr 8).toByte() }
+        fun int(v: Int) { short(v and 0xFFFF); short(v ushr 16) }
+        fun bytes(b: ByteArray) { ensure(b.size); b.copyInto(buf, size); size += b.size }
+        fun toByteArray() = buf.copyOf(size)
+    }
+
+    companion object {
+        private val TABLE = IntArray(256) { n ->
+            var c = n
+            repeat(8) { c = if (c and 1 != 0) (c ushr 1) xor 0xEDB88320.toInt() else c ushr 1 }
+            c
+        }
+
+        fun crc32(b: ByteArray): Int {
+            var c = -1
+            for (x in b) c = TABLE[(c xor x.toInt()) and 0xFF] xor (c ushr 8)
+            return c.inv()
+        }
+    }
+}

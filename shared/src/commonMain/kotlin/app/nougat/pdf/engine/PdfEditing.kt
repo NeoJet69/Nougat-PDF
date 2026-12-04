@@ -39,6 +39,12 @@ interface EditableDoc {
     fun setPassword(password: String?)
 
     /**
+     * Protection avec droits : mot de passe pour ouvrir (facultatif) et ce qui est permis (imprimer,
+     * copier, modifier). null retire toute protection.
+     */
+    fun setProtection(protection: PdfProtection?) = setPassword(protection?.openPassword)
+
+    /**
      * Remplace le texte de la ligne [block] (trouvee par une analyse precedente de la meme page)
      * par [newText], au meme endroit et dans le meme style.
      * @throws TextEditException si la ligne n'est pas modifiable.
@@ -135,6 +141,21 @@ interface PageCanvas {
 
     /** Une ligne de texte en Helvetica ; les caracteres non pris en charge deviennent « ? ». */
     fun text(x: Float, baseline: Float, text: String, size: Float, argb: Int)
+
+    /** Texte centre sur ([cx], [cy]), tourne de [angle] degres, transparent (filigrane). */
+    fun rotatedText(cx: Float, cy: Float, angle: Float, text: String, size: Float, argb: Int, opacity: Float, font: FontKind) {}
+
+    /** Largeur et hauteur en pixels de l'image [path] (JPEG, PNG), ou null si illisible. */
+    fun imageSize(path: String): Pair<Int, Int>? = null
+
+    /** L'image [path] dans le cadre [frame], transparente. */
+    fun image(path: String, frame: WatermarkFrame, opacity: Float) {}
+
+    /** Taille en points de la page [index] du PDF [path], ou null. */
+    fun pdfPageSize(path: String, index: Int): Pair<Float, Float>? = null
+
+    /** La page [index] du PDF [path] dans le cadre [frame], transparente. */
+    fun pdfPage(path: String, index: Int, frame: WatermarkFrame, opacity: Float) {}
 }
 
 /** Les polices standard que les outils de Nougat savent ecrire. */

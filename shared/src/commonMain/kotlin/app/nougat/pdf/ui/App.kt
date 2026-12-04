@@ -124,6 +124,9 @@ fun NougatApp(
                 if (state.censor.dialogOpen && session != null) CensorDialog(state, session) { state.censor.dialogOpen = false }
                 if (state.compressOpen && session != null) CompressDialog(state) { state.compressOpen = false }
                 if (state.stampOpen && session != null) StampDialog(state) { state.stampOpen = false }
+                if (state.watermarkOpen && session != null) WatermarkDialog(state) { state.watermarkOpen = false }
+                state.zoneOcrResult?.let { if (session != null) ZoneOcrDialog(state, it) }
+                if (state.protectOpen && session != null) ProtectDialog(state) { state.protectOpen = false }
                 if (state.qrBill.dialogOpen && session != null) QrBillDialog(state)
                 if (state.todo.dialogOpen && session != null) TodoDialog(state)
                 if (state.paperForm.dialogOpen && session != null) PaperFormDialog(state)

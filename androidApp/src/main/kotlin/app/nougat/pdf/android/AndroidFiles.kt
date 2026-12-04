@@ -19,6 +19,9 @@ interface ActivityHost {
     /** Creer un fichier texte (Markdown) a l'endroit choisi. */
     fun createTextDocument(suggestedName: String, onResult: (Uri?) -> Unit)
 
+    /** Choisir ou creer un fichier d'un autre type ([mime] : EPUB, CSV...). */
+    fun createBinaryDocument(suggestedName: String, mime: String, onResult: (Uri?) -> Unit)
+
     /** Choisir un fichier texte (Markdown). */
     fun openTextDocument(onResult: (Uri?) -> Unit)
     fun pickImages(onResult: (List<Uri>) -> Unit)
@@ -71,6 +74,15 @@ class AndroidFiles(private val app: Application) : PlatformFiles {
         val uri = suspendCancellableCoroutine<Uri?> { cont -> h.createTextDocument(suggestedName) { cont.resume(it) } } ?: return null
         withContext(Dispatchers.IO) {
             app.contentResolver.openOutputStream(uri, "w")!!.use { it.write(text.toByteArray()) }
+        }
+        return SavedFile(uri.toString(), displayName(uri) ?: suggestedName)
+    }
+
+    override suspend fun saveBytes(bytes: ByteArray, suggestedName: String, mime: String): SavedFile? {
+        val h = host ?: return null
+        val uri = suspendCancellableCoroutine<Uri?> { cont -> h.createBinaryDocument(suggestedName, mime) { cont.resume(it) } } ?: return null
+        withContext(Dispatchers.IO) {
+            app.contentResolver.openOutputStream(uri, "w")!!.use { it.write(bytes) }
         }
         return SavedFile(uri.toString(), displayName(uri) ?: suggestedName)
     }

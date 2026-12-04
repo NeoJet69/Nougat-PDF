@@ -146,7 +146,6 @@ fun ViewerScreen(
     val tools = state.tools
     var textRequest by remember { mutableStateOf<TextRequest?>(null) }
     var signatureAt by remember { mutableStateOf<Pair<Int, NPoint>?>(null) }
-    var askPassword by remember { mutableStateOf(false) }
     var askPage by remember { mutableStateOf(false) }
 
     fun placeSignature(page: Int, at: NPoint) {
@@ -223,7 +222,7 @@ fun ViewerScreen(
                 state, session,
                 showMascot = !compact && documentMax >= 360.dp,
                 onOpenFile = onOpenFile,
-                onProtect = { askPassword = true },
+                onProtect = { state.protectOpen = true },
                 modifier = Modifier.weight(1f, fill = false).widthIn(max = documentMax.coerceAtLeast(MinDocumentIsland)),
             )
             Spacer(Modifier.width(12.dp))
@@ -340,13 +339,6 @@ fun ViewerScreen(
         )
     }
 
-    if (askPassword) {
-        SetPasswordDialog(
-            onDone = { pwd -> askPassword = false; state.setPassword(pwd) },
-            onDismiss = { askPassword = false },
-        )
-    }
-
     if (askPage) {
         GoToPageDialog(
             pageCount = session.pageCount,
@@ -423,17 +415,20 @@ private fun DocumentMenu(state: ViewerState, session: DocumentSession, onOpenFil
             if (state.canTransfer) item(tr(Str.Transfer), NougatIcons.Phone, state::openTransfer)
             if (state.canScan) item(tr(Str.ScanAppend), NougatIcons.Camera, state::appendScan)
             if (state.canOcr) item(tr(Str.RecognizeText), NougatIcons.Scan) { state.ocrDialog = true }
+            if (state.canOcr) item(tr(Str.ZoneOcr), NougatIcons.Scan, state::startZoneOcr)
             item(tr(Str.TranslateTitle), NougatIcons.Translate) { state.translation.dialogOpen = true }
             item(tr(Str.Todo), NougatIcons.Todo, state::startTodo)
             if (state.canReadAloud) item(tr(Str.ReadAloud), NougatIcons.Speaker, state::startReadAloud)
             item(tr(Str.Stamp), NougatIcons.Numbers) { state.stampOpen = true }
             item(tr(Str.Compress), NougatIcons.Compress) { state.compressOpen = true }
             item(tr(Str.ExportMarkdown), NougatIcons.Markdown, state::exportMarkdown)
+            item(tr(Str.ExportEpub), NougatIcons.Book, state::exportEpub)
             item(tr(Str.QrBill), NougatIcons.QrCode, state::openQrBill)
             item(tr(Str.PaperForm), NougatIcons.EditText, state::startPaperForm)
             item(tr(Str.Measure), NougatIcons.Measure, state::startMeasure)
             item(tr(Str.Censor), NougatIcons.Censor) { state.censor.dialogOpen = true }
             item(tr(Str.Finalize), NougatIcons.Shield) { state.finalizeOpen = true }
+            item(tr(Str.Watermark), NougatIcons.Watermark) { state.watermarkOpen = true }
             if (session.password == null) {
                 item(tr(Str.ProtectWithPassword), Icons.Filled.Lock, onProtect)
             } else {
@@ -580,15 +575,21 @@ private fun ViewerDock(
                     DockMode.Edit -> if (session.selectedBlocks.isNotEmpty()) {
                         SelectionTray(state, session, compact)
                     } else {
-                        HintTray(
-                            when {
-                                session.editingBlock != null -> tr(if (compact) Str.HintEditingCompact else Str.HintEditing)
-                                compact -> tr(Str.HintTapLineCompact)
-                                else -> tr(Str.HintTapLine)
-                            },
-                            compact,
-                            subtitle = if (session.editingBlock != null) null else tr(if (state.ocrOnPhone) Str.SelectHintPhone else Str.SelectHintDesktop),
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (session.editingBlock == null) {
+                                EditToolsTray(state, session)
+                                Spacer(Modifier.height(6.dp))
+                            }
+                            HintTray(
+                                when {
+                                    session.editingBlock != null -> tr(if (compact) Str.HintEditingCompact else Str.HintEditing)
+                                    compact -> tr(Str.HintTapLineCompact)
+                                    else -> tr(Str.HintTapLine)
+                                },
+                                compact,
+                                subtitle = if (session.editingBlock != null) null else tr(if (state.ocrOnPhone) Str.SelectHintPhone else Str.SelectHintDesktop),
+                            )
+                        }
                     }
                     DockMode.Sign -> SignTray(hasSignature = tools.signature != null, onChange = onChangeSignature)
                     DockMode.Annotate -> AnnotateTray(state, compact)
@@ -652,6 +653,24 @@ private fun ScanBanner(pages: Int, compact: Boolean, onRecognize: () -> Unit, on
         )
         GradientButton(tr(Str.ScanBannerButton), onClick = onRecognize, height = 40.dp)
         IslandButton(Icons.Filled.Close, tr(Str.Close), onClick = onClose, size = 40.dp, iconSize = 18.dp)
+    }
+}
+
+/** Les outils du document, visibles en mode Editer (au lieu d'etre caches dans le menu). */
+@Composable
+private fun EditToolsTray(state: ViewerState, session: DocumentSession) {
+    val all = (0 until session.pageCount).toSet()
+    Island(shape = RoundedCornerShape(50), padding = 4.dp, scrollable = true) {
+        IslandButton(Icons.Filled.Lock, tr(Str.ProtectWithPassword), onClick = { state.protectOpen = true }, size = 40.dp, iconSize = 21.dp)
+        IslandButton(NougatIcons.Watermark, tr(Str.Watermark), onClick = { state.watermarkOpen = true }, size = 40.dp, iconSize = 21.dp)
+        IslandButton(NougatIcons.Censor, tr(Str.Censor), onClick = { state.censor.dialogOpen = true }, size = 40.dp, iconSize = 21.dp)
+        if (state.canOcr) IslandButton(NougatIcons.Scan, tr(Str.ZoneOcr), onClick = state::startZoneOcr, size = 40.dp, iconSize = 21.dp)
+        IslandDivider()
+        IslandButton(NougatIcons.Compress, tr(Str.Compress), onClick = { state.compressOpen = true }, size = 40.dp, iconSize = 21.dp)
+        IslandButton(NougatIcons.Numbers, tr(Str.Stamp), onClick = { state.stampOpen = true }, size = 40.dp, iconSize = 21.dp)
+        IslandButton(NougatIcons.Crop, tr(Str.Crop), onClick = { state.cropPages(all) }, size = 40.dp, iconSize = 21.dp)
+        IslandButton(NougatIcons.Straighten, tr(Str.Straighten), onClick = { state.straightenPages(all) }, size = 40.dp, iconSize = 21.dp)
+        IslandButton(NougatIcons.Shield, tr(Str.Finalize), onClick = { state.finalizeOpen = true }, size = 40.dp, iconSize = 21.dp)
     }
 }
 
@@ -1029,7 +1048,9 @@ private fun PageView(
         }
 
         // Censure : les trouvailles de la page, a garder ou non d'un toucher.
-        if (state.measure.active) {
+        if (state.zoneOcrActive) {
+            AreaPickOverlay(index) { zone -> state.recognizeZone(index, zone) }
+        } else if (state.measure.active) {
             MeasureOverlay(state, index, pageSize)
         } else if (state.censor.reviewing) {
             CensorOverlay(state, index)

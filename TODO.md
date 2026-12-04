@@ -92,14 +92,15 @@
       qui parle (plusieurs voix), puis créer un PDF à la fin de l'enregistrement. Pistes : micro
       (permission RECORD_AUDIO sur Android, à déclarer et à mettre dans la page de confidentialité),
       transcription sur l'appareil (Whisper) ou avec Claude, séparation des voix (diarisation).
-- [ ] Protéger le document par mot de passe : existe déjà (menu ⋮ « Protéger par mot de passe »).
-      À rendre plus visible (barre d'outils), et vérifier s'il faut des options (droits d'impression,
-      de copie). Ajouter l'insertion d'un filigrane : texte ou image (JPEG, PNG) ou page d'un PDF,
-      position, opacité, toutes les pages ou certaines.
+- [x] Protéger le document par mot de passe : cadenas dans la barre du mode Éditer, mot de passe
+      d'ouverture facultatif et droits (imprimer, copier, modifier ; mot de passe propriétaire
+      aléatoire). Un document déjà limité garde ses droits quand on le modifie. Filigrane : texte,
+      image (JPEG, PNG) ou page d'un PDF, 9 positions dont diagonale et mosaïque, opacité, taille,
+      pages (« 1-3, 5 »), aperçu.
 - [ ] Mode Annoter : clic droit de la souris (et appui long au doigt) avec un menu Copier, Coller,
       Effacer, Dupliquer… sur une annotation.
-- [ ] OCR d'une zone choisie : tirer un cadre au clic gauche sur la page, reconnaître seulement ce
-      texte, puis le copier (ou l'ajouter au document).
+- [x] OCR d'une zone choisie : tirer un cadre sur la page ; le vrai texte s'il y en a, sinon OCR
+      de l'image coupée ; corriger, copier ou poser en note sur la page.
 
 ## Installation Windows
 
@@ -108,6 +109,14 @@
       (certificat de signature de code, à brancher dans la CI).
 - [ ] Lien direct vers chaque fichier dans les notes de version (le lien de la page GitHub
       n'était pas cliquable chez Dylan).
+
+## Idées reprises de PDF Craft (oomol-lab/pdf-craft, MIT)
+
+- [x] Export Markdown plus propre : en-têtes et pieds de page répétés retirés (titre courant,
+      « Page 3 sur 12 », chiffres romains), paragraphe coupé par un changement de page recollé
+      (et mot coupé « exem- ple » ressoudé).
+- [x] Export en livre numérique EPUB 3 (un chapitre par grand titre, table des matières).
+- [ ] Notes de bas de page reliées à leur appel, tables des matières détectées (plus tard).
 
 ## Autres idées
 

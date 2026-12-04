@@ -42,6 +42,15 @@ class AndroidPdfEngine(context: Context) : PdfEngine {
     override suspend fun prepareOcrLanguages(codes: List<String>, onProgress: (String, Int) -> Unit) =
         withContext(Dispatchers.IO) { ocrModels.prepare(codes, onProgress) }
 
+    override suspend fun recognizeImage(width: Int, height: Int, pixels: ByteArray, dpi: Int, languages: List<String>): String? =
+        withContext(Dispatchers.Default) {
+            val langs = languages.filter { ocrModels.ready(it) }.ifEmpty { ocrLanguages.filter { ocrModels.ready(it) }.take(1) }
+            if (langs.isEmpty()) return@withContext null
+            AndroidTesseract(ocrModels.dataPath, langs.joinToString("+")).use { t ->
+                recognizeUpright(t, GrayImage(width, height, pixels), dpi, autoRotate = false).first
+            }.lines.joinToString("\n") { it.text }.trim()
+        }
+
     override suspend fun deviceAiStatus(): DeviceAiStatus = GeminiNano.status()
 
     override suspend fun prepareDeviceAi(onBytes: (Long) -> Unit): Boolean = GeminiNano.download(onBytes)

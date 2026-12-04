@@ -195,41 +195,6 @@ private fun normalize(strokes: List<List<Offset>>): Signature? {
     )
 }
 
-/** Proteger le document par un mot de passe. */
-@Composable
-fun SetPasswordDialog(onDone: (String) -> Unit, onDismiss: () -> Unit) {
-    var first by remember { mutableStateOf("") }
-    var second by remember { mutableStateOf("") }
-    val mismatch = second.isNotEmpty() && first != second
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(tr(Str.ProtectWithPassword)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tr(Str.PasswordWarning))
-                OutlinedTextField(
-                    value = first, onValueChange = { first = it }, label = { Text(tr(Str.Password)) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = second, onValueChange = { second = it }, label = { Text(tr(Str.Confirm)) }, singleLine = true,
-                    isError = mismatch,
-                    supportingText = if (mismatch) ({ Text(tr(Str.PasswordsDiffer)) }) else null,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = first.isNotEmpty() && first == second, onClick = { onDone(first) }) { Text(tr(Str.Protect)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(Str.Cancel)) } },
-    )
-}
-
 /** « Enregistrer les modifications ? » : true, false, ou null pour annuler. */
 @Composable
 fun ConfirmSaveDialog(name: String, onAnswer: (Boolean?) -> Unit) {

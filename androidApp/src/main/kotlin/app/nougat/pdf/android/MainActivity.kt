@@ -53,6 +53,15 @@ class MainActivity : ComponentActivity(), ActivityHost {
         createTextCallback?.invoke(it)
         createTextCallback = null
     }
+    private var createBinaryCallback: ((Uri?) -> Unit)? = null
+
+    /** Un lanceur par type de fichier (le type est fixe a l'enregistrement du lanceur). */
+    private val createBinaryLaunchers = listOf("application/epub+zip", "text/csv", "application/octet-stream").associateWith { mime ->
+        registerForActivityResult(ActivityResultContracts.CreateDocument(mime)) {
+            createBinaryCallback?.invoke(it)
+            createBinaryCallback = null
+        }
+    }
     private var scanCallback: ((Uri?, Throwable?) -> Unit)? = null
 
     /**
@@ -149,6 +158,11 @@ class MainActivity : ComponentActivity(), ActivityHost {
     override fun createTextDocument(suggestedName: String, onResult: (Uri?) -> Unit) {
         createTextCallback = onResult
         createTextLauncher.launch(suggestedName)
+    }
+
+    override fun createBinaryDocument(suggestedName: String, mime: String, onResult: (Uri?) -> Unit) {
+        createBinaryCallback = onResult
+        (createBinaryLaunchers[mime] ?: createBinaryLaunchers.getValue("application/octet-stream")).launch(suggestedName)
     }
 
     override fun openTextDocument(onResult: (Uri?) -> Unit) {

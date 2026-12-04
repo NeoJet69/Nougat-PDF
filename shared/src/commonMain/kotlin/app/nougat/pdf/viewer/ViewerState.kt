@@ -15,6 +15,12 @@ import app.nougat.pdf.assistant.NougatToolbox
 import app.nougat.pdf.engine.A4_HEIGHT
 import app.nougat.pdf.engine.A4_WIDTH
 import app.nougat.pdf.engine.EditableDoc
+import app.nougat.pdf.engine.EpubWriter
+import app.nougat.pdf.engine.ZoneText
+import app.nougat.pdf.engine.PdfProtection
+import app.nougat.pdf.engine.Watermark
+import app.nougat.pdf.engine.WatermarkKind
+import app.nougat.pdf.engine.addWatermark
 import app.nougat.pdf.engine.FieldKind
 import app.nougat.pdf.engine.FormField
 import app.nougat.pdf.engine.FormFieldException
@@ -453,6 +459,7 @@ class ViewerState(
         val s = session
         when {
             busyMessage != null -> busyCancel?.invoke()
+            zoneOcrActive -> zoneOcrActive = false
             s?.editingBlock != null -> s.editingBlock = null
             s?.editingField != null -> s.editingField = null
             assistant.open -> assistant.open = false
@@ -867,6 +874,101 @@ class ViewerState(
         val s = session ?: return
         scope.launch {
             if (editNow(tr(Str.Stamping), s.password) { it.stampPages(stamp) }) toast = tr(Str.Stamped)
+        }
+    }
+
+    // ---- OCR d'une zone -----------------------------------------------------------------------------
+
+    /** Vrai pendant qu'on tire le cadre de la zone a lire. */
+    var zoneOcrActive by mutableStateOf(false)
+    var zoneOcrResult: ZoneOcrResult? by mutableStateOf(null)
+
+    fun startZoneOcr() {
+        zoneOcrActive = true
+        toast = tr(Str.ZoneOcrHint)
+    }
+
+    /** Lit le texte du cadre [zone] de la page [page] : le vrai texte s'il y en a, sinon l'OCR de l'image. */
+    fun recognizeZone(page: Int, zone: NormRect) {
+        zoneOcrActive = false
+        val s = session ?: return
+        scope.launch {
+            busyMessage = tr(Str.ZoneOcrWorking)
+            val text = try {
+                ZoneText.fromBlocks(s.textBlocks(page), zone).ifBlank {
+                    val size = s.pageSizes.getOrNull(page) ?: PageSize(A4_WIDTH, A4_HEIGHT)
+                    val widthPx = ZoneText.renderWidth(size.width)
+                    val image = s.document.renderPage(page, widthPx)
+                    val crop = ZoneText.crop(image, zone)
+                    if (crop == null) "" else {
+                        val dpi = (widthPx / (size.width / 72f)).toInt()
+                        engine.recognizeImage(crop.first, crop.second, crop.third, dpi, ocrLanguages).orEmpty()
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                errorMessage = tr(Str.EditFailed, e.message ?: e::class.simpleName)
+                return@launch
+            } finally {
+                busyMessage = null
+            }
+            if (text.isBlank()) toast = tr(Str.ZoneOcrNothing) else zoneOcrResult = ZoneOcrResult(page, zone, text)
+        }
+    }
+
+    /** Pose le texte lu en note sous la zone (a deplacer ou modifier avant d'enregistrer). */
+    fun addZoneText(result: ZoneOcrResult, text: String) {
+        zoneOcrResult = null
+        val s = session ?: return
+        val size = s.pageSizes.getOrNull(result.page) ?: return
+        val y = (result.zone.bottom + 0.01f).coerceAtMost(0.95f)
+        s.marks.add(TextMark(result.page, result.zone.left, y, text.trim(), 11f, 0xFF000000.toInt(), size.width, size.height))
+        tools.enter(DockMode.Annotate)
+    }
+
+    fun copyZoneText(text: String) {
+        zoneOcrResult = null
+        files.copyText(text.trim())
+        toast = tr(Str.ZoneOcrCopied)
+    }
+
+    // ---- Filigrane et protection -------------------------------------------------------------------
+
+    var watermarkOpen by mutableStateOf(false)
+    var protectOpen by mutableStateOf(false)
+
+    /** Pose le filigrane [mark] sur les pages [pages] (toutes si vide). */
+    fun addWatermark(mark: Watermark, pages: List<Int>) {
+        watermarkOpen = false
+        val s = session ?: return
+        scope.launch {
+            if (editNow(tr(Str.AddingWatermark), s.password) { it.addWatermark(mark, pages) }) toast = tr(Str.WatermarkAdded)
+        }
+    }
+
+    /** Choisir l'image (JPEG, PNG) ou le PDF du filigrane ; renvoie son chemin. */
+    suspend fun pickWatermarkFile(kind: WatermarkKind): String? = try {
+        when (kind) {
+            WatermarkKind.Image -> files.pickImages().firstOrNull()
+            WatermarkKind.PdfPage -> files.pickPdf()?.path
+            WatermarkKind.Text -> null
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        errorMessage = e.message ?: e::class.simpleName
+        null
+    }
+
+    /** Protection avec droits (imprimer, copier, modifier) ; null retire la protection. */
+    fun setProtection(protection: PdfProtection?) {
+        protectOpen = false
+        val label = tr(if (protection == null) Str.RemovingPassword else Str.Protecting)
+        scope.launch {
+            if (editNow(label, protection?.openPassword?.ifEmpty { null }) { it.setProtection(protection) } && protection != null) {
+                toast = tr(Str.ProtectedDone)
+            }
         }
     }
 
@@ -1406,6 +1508,47 @@ class ViewerState(
                 return@launch
             }
             if (saved != null) toast = tr(Str.MarkdownSaved, saved.name)
+        }
+    }
+
+    /**
+     * Livre numerique EPUB (liseuse, telephone) : le texte du document, sans en-tetes ni numeros de
+     * page, un chapitre par grand titre, table des matieres.
+     */
+    fun exportEpub() {
+        val s = session ?: return
+        scope.launch {
+            busyMessage = tr(Str.ExportingEpub)
+            val title = s.name.substringBeforeLast('.')
+            val bytes = try {
+                val markdown = PdfToMarkdown.convert(
+                    (0 until s.pageCount).map { i ->
+                        val size = s.pageSizes.getOrNull(i) ?: PageSize(A4_WIDTH, A4_HEIGHT)
+                        PageLines(s.textBlocks(i), size.width, size.height)
+                    },
+                )
+                if (markdown.isBlank()) null else EpubWriter.build(markdown, title, app.nougat.pdf.i18n.I18n.lang.code, title.hashCode().toUInt().toString(16))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                errorMessage = tr(Str.CannotSave, e.message ?: e::class.simpleName)
+                return@launch
+            } finally {
+                busyMessage = null
+            }
+            if (bytes == null) {
+                errorMessage = tr(Str.MarkdownNoText)
+                return@launch
+            }
+            val saved = try {
+                files.saveBytes(bytes, "$title.epub", "application/epub+zip")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                errorMessage = tr(Str.CannotSave, e.message ?: e::class.simpleName)
+                return@launch
+            }
+            if (saved != null) toast = tr(Str.EpubSaved, saved.name)
         }
     }
 
@@ -2005,3 +2148,6 @@ fun labelAnchor(m: Measurement): NPoint {
 const val PAPER_FORM_INK = 0xFF1A1A1A.toInt()
 
 private const val PROFILE_PREFIX = "profile."
+
+/** Le texte lu dans un cadre ([zone]) de la page [page]. */
+data class ZoneOcrResult(val page: Int, val zone: NormRect, val text: String)

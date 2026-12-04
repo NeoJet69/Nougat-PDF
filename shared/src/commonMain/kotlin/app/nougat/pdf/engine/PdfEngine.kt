@@ -38,6 +38,12 @@ interface PdfEngine {
      */
     suspend fun prepareOcrLanguages(codes: List<String>, onProgress: (String, Int) -> Unit) {}
 
+    /**
+     * OCR d'une image en niveaux de gris de [width] x [height] ([pixels] : un octet par point, 255 =
+     * blanc) lue a [dpi], dans les langues [languages]. Le texte ligne par ligne, ou null si impossible.
+     */
+    suspend fun recognizeImage(width: Int, height: Int, pixels: ByteArray, dpi: Int, languages: List<String>): String? = null
+
     /** L'IA de l'appareil (Gemini Nano sur Android) pour relire l'OCR. */
     suspend fun deviceAiStatus(): DeviceAiStatus = DeviceAiStatus.Unavailable
 

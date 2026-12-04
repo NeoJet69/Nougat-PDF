@@ -15,23 +15,63 @@ class PageLines(val blocks: List<TextBlock>, val width: Float, val height: Float
 
 object PdfToMarkdown {
     private val BULLET = Regex("^[•●▪◦■□➢►\\-–—*]\\s+")
-    private val NUMBER_ONLY = Regex("^\\s*(?:page\\s*)?\\d+(?:\\s*(?:/|sur|of|von|de|di)\\s*\\d+)?\\s*$", RegexOption.IGNORE_CASE)
+    private val NUMBER_ONLY = Regex(
+        "^\\s*(?:(?:page|p\\.|seite|pagina|página)\\s*)?(?:\\d+|[ivxlcdm]{1,7})(?:\\s*(?:/|sur|of|von|de|di)\\s*\\d+)?\\s*$",
+        RegexOption.IGNORE_CASE,
+    )
+    private val SENTENCE_END = Regex("[.!?:;…»\"”)\\]]$")
 
-    fun convert(pages: List<PageLines>): String {
+    /** Un morceau de Markdown ; [plain] : paragraphe simple (pas un titre, une liste, un tableau). */
+    private class Part(val top: Float, val text: String, val plain: Boolean)
+
+    /**
+     * [cleanup] : retire les en-tetes et pieds de page repetes (titre courant, numeros de page) et
+     * recolle un paragraphe coupe par un changement de page (idee reprise de PDF Craft).
+     */
+    fun convert(pages: List<PageLines>, cleanup: Boolean = true): String {
         val sizes = pages.flatMap { p -> p.blocks.flatMap { b -> List(b.text.length.coerceAtMost(200)) { b.fontSize } } }.sorted()
         val body = if (sizes.isEmpty()) 11f else sizes[sizes.size / 2]
-        val out = StringBuilder()
+        val furniture = if (cleanup) PageFurniture.detect(pages) else emptySet()
+        val parts = ArrayList<String>()
+        var lastPlain = false
         for (page in pages) {
-            for (part in page(page, body)) {
-                if (out.isNotEmpty()) out.append("\n\n")
-                out.append(part)
+            val pageParts = page(PageLines(page.blocks.filter { it !in furniture }, page.width, page.height), body)
+            pageParts.forEachIndexed { k, part ->
+                val prev = parts.lastOrNull()
+                if (cleanup && k == 0 && lastPlain && part.plain && prev != null && continuesAcrossPages(prev, part.text)) {
+                    parts[parts.size - 1] = joinAcrossPages(prev, part.text)
+                } else {
+                    parts.add(part.text)
+                }
+                lastPlain = part.plain
             }
         }
-        return out.toString().trim() + "\n"
+        return parts.joinToString("\n\n").trim() + "\n"
+    }
+
+    /** Vrai si [next] (debut de page) continue la phrase de [prev] (fin de la page precedente). */
+    internal fun continuesAcrossPages(prev: String, next: String): Boolean {
+        val p = prev.trimEnd()
+        val n = next.trimStart()
+        if (p.isEmpty() || n.isEmpty()) return false
+        if (SENTENCE_END.containsMatchIn(p)) return false
+        val first = n.first()
+        return first.isLowerCase() || (p.last() == '-' && first.isLetter()) || p.last() == ','
+    }
+
+    /** Recolle deux morceaux de phrase ; un mot coupe par un trait d'union (« exem- ple ») est ressoude. */
+    internal fun joinAcrossPages(prev: String, next: String): String {
+        val p = prev.trimEnd()
+        val n = next.trimStart()
+        return if (p.endsWith('-') && p.length >= 2 && p[p.length - 2].isLetter() && n.first().isLowerCase()) {
+            p.dropLast(1) + n
+        } else {
+            "$p $n"
+        }
     }
 
     /** Les morceaux de Markdown d'une page, dans l'ordre de lecture. */
-    private fun page(page: PageLines, body: Float): List<String> {
+    private fun page(page: PageLines, body: Float): List<Part> {
         val h = page.height
         // 1. Les lignes de la page (morceaux sur la meme ligne de base), de haut en bas.
         val rows = ArrayList<MutableList<TextBlock>>()
@@ -42,7 +82,7 @@ object PdfToMarkdown {
         }
         rows.forEach { r -> r.sortBy { it.rect.left } }
         // 2. Tableaux : au moins deux lignes de suite avec le meme nombre de cases (2 ou plus).
-        val parts = ArrayList<Pair<Float, String>>()
+        val parts = ArrayList<Part>()
         val loose = ArrayList<TextBlock>()
         var i = 0
         while (i < rows.size) {
@@ -57,7 +97,7 @@ object PdfToMarkdown {
                     if (k == 0) md.append("\n|").append(" --- |".repeat(cells))
                     if (k < table.size - 1) md.append('\n')
                 }
-                parts.add(table.first().first().rect.top to md.toString())
+                parts.add(Part(table.first().first().rect.top, md.toString(), false))
                 i = j
             } else {
                 loose.addAll(rows[i])
@@ -76,9 +116,9 @@ object PdfToMarkdown {
                 BULLET.containsMatchIn(text) -> "- " + text.replace(BULLET, "")
                 else -> text
             }
-            parts.add(p.rect.top to md)
+            parts.add(Part(p.rect.top, md, md === text))
         }
-        return parts.sortedBy { it.first }.map { it.second }
+        return parts.sortedBy { it.top }
     }
 
     private fun escapeCell(s: String) = s.replace("|", "\\|").trim()

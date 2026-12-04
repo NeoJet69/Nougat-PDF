@@ -24,6 +24,15 @@ class DesktopPdfEngine : PdfEngine {
 
     override val speaker: Speaker? by lazy { if (WindowsSpeaker.supported) WindowsSpeaker() else null }
 
+    override suspend fun recognizeImage(width: Int, height: Int, pixels: ByteArray, dpi: Int, languages: List<String>): String? =
+        withContext(Dispatchers.Default) {
+            val dir = TessData.dir ?: return@withContext null
+            val langs = languages.filter { it in ocrLanguages }.ifEmpty { ocrLanguages.take(1) }
+            if (langs.isEmpty()) return@withContext null
+            Tesseract(dir, langs.joinToString("+")).use { t -> recognizeUpright(t, GrayImage(width, height, pixels), dpi, autoRotate = false).first }
+                .lines.joinToString("\n") { it.text }.trim()
+        }
+
     override suspend fun open(path: String, password: String?): PdfDocument = withContext(Dispatchers.IO) {
         val doc = try {
             Loader.loadPDF(File(path), password ?: "")

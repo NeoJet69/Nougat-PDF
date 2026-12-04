@@ -50,6 +50,9 @@ interface PlatformFiles {
     /** Fait choisir un fichier texte (Markdown) et renvoie son nom et son contenu ; null si annule. */
     suspend fun pickText(): Pair<String, String>? = null
 
+    /** Enregistre des octets ([mime] : type du fichier, ex. « application/epub+zip ») ou l'utilisateur choisit. */
+    suspend fun saveBytes(bytes: ByteArray, suggestedName: String, mime: String): SavedFile? = null
+
     /** Echanger des fichiers avec le telephone par le Wi-Fi local (ordinateur), ou null. */
     val localTransfer: LocalTransfer? get() = null
 
