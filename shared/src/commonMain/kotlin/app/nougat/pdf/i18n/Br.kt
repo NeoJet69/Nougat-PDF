@@ -668,4 +668,9 @@ ZoneOcrCopy = Copier
 ZoneOcrCopied = Texte copié.
 ZoneOcrAdd = Poser en note sur la page
 ZoneOcrAgain = Autre zone
+MarkCopy = Copier
+MarkCut = Couper
+MarkPaste = Coller ici
+MarkDuplicate = Dupliquer
+MarkDelete = Effacer
 """

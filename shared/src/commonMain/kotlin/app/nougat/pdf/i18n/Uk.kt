@@ -667,4 +667,9 @@ ZoneOcrCopy = Копіювати
 ZoneOcrCopied = Текст скопійовано.
 ZoneOcrAdd = Додати нотаткою на сторінку
 ZoneOcrAgain = Інша область
+MarkCopy = Копіювати
+MarkCut = Вирізати
+MarkPaste = Вставити сюди
+MarkDuplicate = Дублювати
+MarkDelete = Видалити
 """

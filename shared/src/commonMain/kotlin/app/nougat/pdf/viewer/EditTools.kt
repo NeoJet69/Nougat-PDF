@@ -1,5 +1,6 @@
 package app.nougat.pdf.viewer
 
+import app.nougat.pdf.engine.Mark
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,12 @@ class EditTools {
     /** Mode edition affiche (barre d'outils visible). */
     var editing by mutableStateOf(false)
     var tool by mutableStateOf(Tool.Pen)
+
+    /** Annotation choisie (appui long ou clic droit) : on peut la deplacer ou la redimensionner. */
+    var selectedMark: Mark? by mutableStateOf(null)
+
+    /** Annotation copiee (« Copier », « Couper »), a coller sur n'importe quelle page. */
+    var clipboard: Mark? by mutableStateOf(null)
 
     /** Dernier outil d'annotation utilise (pour revenir au bon outil en mode Annoter). */
     private var lastAnnotationTool = Tool.Pen

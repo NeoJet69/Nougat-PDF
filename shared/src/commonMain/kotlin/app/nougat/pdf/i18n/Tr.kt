@@ -667,4 +667,9 @@ ZoneOcrCopy = Kopyala
 ZoneOcrCopied = Metin kopyalandı.
 ZoneOcrAdd = Sayfaya not olarak ekle
 ZoneOcrAgain = Başka alan
+MarkCopy = Kopyala
+MarkCut = Kes
+MarkPaste = Buraya yapıştır
+MarkDuplicate = Çoğalt
+MarkDelete = Sil
 """

@@ -67,8 +67,9 @@
 - [ ] Censurer sur les scans : le texte est bien trouvé, mais les barres ne cachent pas bien
       (placement ou taille des barres sur l'image à revoir).
 - [ ] Sélectionner du texte en mode Lire, à la souris ou au doigt, pour le copier directement.
-- [ ] Déplacer (et redimensionner) les barres noires de censure, les rectangles Masquer et les
-      annotations après les avoir posés.
+- [x] Déplacer (et redimensionner) les rectangles Masquer et les annotations après les avoir posés :
+      appui long ou clic droit pour la choisir, glisser pour déplacer, coin bas droit pour la taille.
+- [ ] Même chose pour les barres de censure pendant la vérification (avant « Confirmer »).
 - [ ] Barre du bas plus claire : regrouper les outils au lieu du menu ⋮ (Censurer, Remplir un
       formulaire papier…), et dans Éditer faire apparaître les outils de pages (Compresser, Numéros
       de page, Rogner, Redresser), comme Annoter montre ses outils.
@@ -97,8 +98,8 @@
       aléatoire). Un document déjà limité garde ses droits quand on le modifie. Filigrane : texte,
       image (JPEG, PNG) ou page d'un PDF, 9 positions dont diagonale et mosaïque, opacité, taille,
       pages (« 1-3, 5 »), aperçu.
-- [ ] Mode Annoter : clic droit de la souris (et appui long au doigt) avec un menu Copier, Coller,
-      Effacer, Dupliquer… sur une annotation.
+- [x] Mode Annoter : clic droit de la souris (et appui long au doigt) avec un menu Copier, Couper,
+      Coller ici, Dupliquer, Effacer sur une annotation (coller aussi sur une autre page).
 - [x] OCR d'une zone choisie : tirer un cadre sur la page ; le vrai texte s'il y en a, sinon OCR
       de l'image coupée ; corriger, copier ou poser en note sur la page.
 

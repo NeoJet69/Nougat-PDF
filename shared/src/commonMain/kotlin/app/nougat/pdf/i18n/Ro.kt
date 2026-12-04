@@ -668,4 +668,9 @@ ZoneOcrCopy = Copiază
 ZoneOcrCopied = Text copiat.
 ZoneOcrAdd = Pune ca notă pe pagină
 ZoneOcrAgain = Altă zonă
+MarkCopy = Copiază
+MarkCut = Taie
+MarkPaste = Lipește aici
+MarkDuplicate = Duplică
+MarkDelete = Șterge
 """

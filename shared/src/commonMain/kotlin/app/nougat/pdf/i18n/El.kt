@@ -667,4 +667,9 @@ ZoneOcrCopy = Αντιγραφή
 ZoneOcrCopied = Το κείμενο αντιγράφηκε.
 ZoneOcrAdd = Τοποθέτηση ως σημείωση
 ZoneOcrAgain = Άλλη περιοχή
+MarkCopy = Αντιγραφή
+MarkCut = Αποκοπή
+MarkPaste = Επικόλληση εδώ
+MarkDuplicate = Διπλότυπο
+MarkDelete = Διαγραφή
 """

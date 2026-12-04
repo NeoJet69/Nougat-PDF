@@ -77,6 +77,7 @@ import app.nougat.pdf.engine.PageSize
 import app.nougat.pdf.engine.SignatureMark
 import app.nougat.pdf.engine.TextMark
 import app.nougat.pdf.viewer.DocumentSession
+import app.nougat.pdf.viewer.DockMode
 import app.nougat.pdf.viewer.EditTools
 import app.nougat.pdf.viewer.InkColors
 import app.nougat.pdf.viewer.Tool
@@ -131,7 +132,10 @@ fun EditOverlay(
     // Touches Ctrl / Cmd et Maj au moment du clic (lues avant les gestes, sans les consommer).
     val keys = remember { BooleanArray(2) }
 
+    var menu by remember(page) { mutableStateOf<MarkMenuRequest?>(null) }
     var modifier = Modifier.fillMaxSize()
+    // Annoter : clic droit / appui long sur une annotation, la deplacer, la redimensionner.
+    if (tools.editing && tools.mode == DockMode.Annotate) modifier = modifier.markGestures(session, tools, page) { menu = it }
     if (active) {
         modifier = when (tool) {
             Tool.Pen, Tool.Highlighter -> modifier.pointerInput(tool, page) {
@@ -295,6 +299,7 @@ fun EditOverlay(
                 )
             }
         }
+        tools.selectedMark?.takeIf { it.page == page && it in marks }?.let { drawMarkSelection(it) }
         // Trait en cours
         if (drawing.isNotEmpty()) {
             val highlighter = tools.tool == Tool.Highlighter
@@ -313,6 +318,8 @@ fun EditOverlay(
             )
         }
     }
+
+    menu?.let { MarkContextMenu(session, tools, it) { menu = null } }
 
     // Ligne en cours de modification : champ de texte pose exactement dessus.
     val editing = session.editingBlock

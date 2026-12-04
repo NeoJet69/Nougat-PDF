@@ -668,4 +668,9 @@ ZoneOcrCopy = نسخ
 ZoneOcrCopied = تم نسخ النص.
 ZoneOcrAdd = ضعه كملاحظة على الصفحة
 ZoneOcrAgain = منطقة أخرى
+MarkCopy = نسخ
+MarkCut = قص
+MarkPaste = الصق هنا
+MarkDuplicate = تكرار
+MarkDelete = حذف
 """

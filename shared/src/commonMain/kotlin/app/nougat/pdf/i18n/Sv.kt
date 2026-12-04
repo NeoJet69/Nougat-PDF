@@ -667,4 +667,9 @@ ZoneOcrCopy = Kopiera
 ZoneOcrCopied = Texten kopierad.
 ZoneOcrAdd = Lägg som anteckning på sidan
 ZoneOcrAgain = Annat område
+MarkCopy = Kopiera
+MarkCut = Klipp ut
+MarkPaste = Klistra in här
+MarkDuplicate = Duplicera
+MarkDelete = Ta bort
 """

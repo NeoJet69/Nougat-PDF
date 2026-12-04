@@ -667,4 +667,9 @@ ZoneOcrCopy = 复制
 ZoneOcrCopied = 文字已复制。
 ZoneOcrAdd = 作为批注放到页面上
 ZoneOcrAgain = 其他区域
+MarkCopy = 复制
+MarkCut = 剪切
+MarkPaste = 粘贴到这里
+MarkDuplicate = 复制一份
+MarkDelete = 删除
 """
