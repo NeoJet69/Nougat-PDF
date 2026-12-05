@@ -719,4 +719,15 @@ CompareBefore = Before:
 CompareAfter = After:
 ComparePassword = The chosen file is password protected: open it, remove the protection, then try again.
 CompareNoText = No text to compare. For a scan, recognize the text first (OCR).
+AiChoose = Artificial intelligence
+OwnAccessAi = Your own access to the AI
+ApiKeyExplainOther = The assistant uses your personal {0} API key. It stays on this device, and the document text goes directly to {0}. Usage is billed to your account, pay as you go (separate from a subscription).
+ApiKeyStepsOther = 1. Create an account on {0}\n2. Add a payment method or credits\n3. Create an API key, then paste it below
+ApiKeyLabelOther = API key
+ModelOther = Model (exact name, editable)
+LoadModels = Show the models of my account
+ModelsLoadFailed = List unavailable: {0}
+TranslateWithAi = With {0}
+TranslateAiDesc = Very good quality, with your API key. The text is sent to {0}.
+TranslateNeedAiKey = Translation goes through {0}: add your API key in the assistant settings.
 """

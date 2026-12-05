@@ -48,6 +48,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import app.nougat.pdf.assistant.AiProvider
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -276,23 +281,43 @@ private fun InputRow(state: ViewerState) {
     }
 }
 
-/** La cle API personnelle et le choix du modele. */
+/** L'IA choisie, la cle API personnelle et le choix du modele. */
 @Composable
 private fun AssistantSettingsForm(state: ViewerState, modifier: Modifier) {
+    var provider by remember { mutableStateOf(state.assistantProvider) }
     var key by remember { mutableStateOf(state.apiKey) }
     var model by remember { mutableStateOf(state.assistantModel) }
+    var accountModels by remember { mutableStateOf<List<String>>(emptyList()) }
+    var modelsError by remember { mutableStateOf<String?>(null) }
+    var loadingModels by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     val colors = MaterialTheme.colorScheme
+    fun choose(p: AiProvider) {
+        if (p == provider) return
+        provider = p
+        key = state.savedKey(p)
+        model = state.savedModel(p)
+        accountModels = emptyList()
+        modelsError = null
+    }
+    val claude = provider == AiProvider.Claude
     Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(tr(Str.OwnAccess), style = MaterialTheme.typography.titleSmall)
+        Text(tr(Str.AiChoose), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (p in AiProvider.entries) {
+                FilterChip(selected = provider == p, onClick = { choose(p) }, label = { Text(p.displayName) })
+            }
+        }
+        Text(if (claude) tr(Str.OwnAccess) else tr(Str.OwnAccessAi), style = MaterialTheme.typography.titleSmall)
         Text(
-            tr(Str.ApiKeyExplain),
+            if (claude) tr(Str.ApiKeyExplain) else tr(Str.ApiKeyExplainOther, provider.displayName),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
         )
         Surface(shape = RoundedCornerShape(12.dp), color = colors.surfaceContainerHigh) {
             Text(
-                tr(Str.ApiKeySteps),
+                if (claude) tr(Str.ApiKeySteps) else tr(Str.ApiKeyStepsOther, provider.keyPage),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(12.dp),
             )
@@ -300,30 +325,60 @@ private fun AssistantSettingsForm(state: ViewerState, modifier: Modifier) {
         OutlinedTextField(
             value = key,
             onValueChange = { key = it.trim() },
-            label = { Text(tr(Str.ApiKeyLabel)) },
+            label = { Text(if (claude) tr(Str.ApiKeyLabel) else tr(Str.ApiKeyLabelOther)) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
         Text(tr(Str.Model), style = MaterialTheme.typography.titleSmall)
-        for ((id, name, description) in AssistantModels.choices) {
+        val descriptions = AssistantModels.choices.associate { it.first to it.third }
+        val shown = (provider.models.map { it.first } + accountModels).distinct()
+        for (id in shown) {
             Row(
                 Modifier.fillMaxWidth().clickable { model = id }.padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(selected = model == id, onClick = { model = id })
                 Column {
-                    Text(name, style = MaterialTheme.typography.bodyLarge)
-                    Text(tr(description), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Text(AssistantModels.label(id), style = MaterialTheme.typography.bodyLarge)
+                    descriptions[id]?.let { Text(tr(it), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
                 }
             }
         }
+        OutlinedTextField(
+            value = model,
+            onValueChange = { model = it.trim() },
+            label = { Text(tr(Str.ModelOther)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!claude) {
+            TextButton(
+                onClick = {
+                    loadingModels = true
+                    modelsError = null
+                    scope.launch {
+                        try {
+                            accountModels = state.accountModels(provider, key)
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Throwable) {
+                            modelsError = tr(Str.ModelsLoadFailed, e.message ?: "")
+                        } finally {
+                            loadingModels = false
+                        }
+                    }
+                },
+                enabled = key.isNotBlank() && !loadingModels,
+            ) { Text(tr(Str.LoadModels)) }
+            modelsError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.error) }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { state.saveAssistantSettings(key, model) }, enabled = key.isNotBlank()) { Text(tr(Str.Save)) }
+            Button(onClick = { state.saveAssistantSettings(provider, key, model) }, enabled = key.isNotBlank()) { Text(tr(Str.Save)) }
             if (state.apiKey.isNotBlank()) {
                 TextButton(onClick = { state.assistant.showSettings = false }) { Text(tr(Str.Cancel)) }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { key = ""; state.saveAssistantSettings("", model) }) {
+                TextButton(onClick = { key = ""; state.saveAssistantSettings(provider, "", model) }) {
                     Text(tr(Str.ForgetKey), color = colors.error)
                 }
             }

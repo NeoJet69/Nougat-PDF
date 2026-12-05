@@ -719,4 +719,15 @@ CompareBefore = Önce:
 CompareAfter = Sonra:
 ComparePassword = Seçilen dosya parola korumalı: açın, korumayı kaldırın ve yeniden deneyin.
 CompareNoText = Karşılaştırılacak metin yok. Taranmış belgede önce metni tanıyın (OCR).
+AiChoose = Yapay zekâ
+OwnAccessAi = Yapay zekâya kendi erişiminiz
+ApiKeyExplainOther = Asistan kişisel {0} API anahtarınızı kullanır. Anahtar bu cihazda kalır, belgenin metni doğrudan {0} hizmetine gider. Kullanım hesabınıza kullandıkça faturalanır (abonelikten ayrıdır).
+ApiKeyStepsOther = 1. {0} üzerinde bir hesap oluşturun\n2. Bir ödeme yöntemi veya kredi ekleyin\n3. Bir API anahtarı oluşturup aşağıya yapıştırın
+ApiKeyLabelOther = API anahtarı
+ModelOther = Model (tam adı, değiştirilebilir)
+LoadModels = Hesabımdaki modelleri göster
+ModelsLoadFailed = Liste kullanılamıyor: {0}
+TranslateWithAi = {0} ile
+TranslateAiDesc = API anahtarınızla çok iyi kalite. Metin {0} hizmetine gönderilir.
+TranslateNeedAiKey = Çeviri {0} üzerinden yapılır: API anahtarınızı asistan ayarlarına ekleyin.
 """

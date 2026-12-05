@@ -64,7 +64,7 @@ class CaptureTest {
         shot("3-editer", 1440, 900, 1f, desktop, withDocument = true) { it.tools.enter(DockMode.Edit) }
         shot("4-annoter-sombre", 1440, 900, 1f, desktop, dark = true, withDocument = true) { it.annotateDemo() }
         shot("5-claude", 1440, 900, 1f, desktop, withDocument = true) {
-            it.saveAssistantSettings("sk-ant-demo", AssistantModels.DEFAULT)
+            it.saveAssistantSettings(app.nougat.pdf.assistant.AiProvider.Claude, "sk-ant-demo", AssistantModels.DEFAULT)
             it.assistant.open = true
             it.assistant.items.addAll(
                 listOf(
@@ -122,11 +122,11 @@ class CaptureTest {
         // Traduction : la fenetre (ordinateur : Claude ; telephone : sur l'appareil ou Claude), puis la
         // traduction posee sur la page, en anglais (traducteurs simules).
         shot("26-traduire", 1440, 900, 1f, desktop, withDocument = true) {
-            it.saveAssistantSettings("sk-ant-demo", AssistantModels.DEFAULT)
+            it.saveAssistantSettings(app.nougat.pdf.assistant.AiProvider.Claude, "sk-ant-demo", AssistantModels.DEFAULT)
             it.translation.dialogOpen = true
         }
         shot("27-traduction", 1440, 900, 1f, desktop, withDocument = true, until = { it.translated(0) }) {
-            it.saveAssistantSettings("sk-ant-demo", AssistantModels.DEFAULT)
+            it.saveAssistantSettings(app.nougat.pdf.assistant.AiProvider.Claude, "sk-ant-demo", AssistantModels.DEFAULT)
             it.startTranslation(TranslationSettings("en", TranslationEngine.Claude, polish = false))
         }
         shot("28-telephone-traduire", 412, 892, 2f, phone, withDocument = true, engine = PhoneLikeEngine()) {

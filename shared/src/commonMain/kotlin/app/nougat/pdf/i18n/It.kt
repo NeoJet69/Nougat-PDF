@@ -719,4 +719,15 @@ CompareBefore = Prima:
 CompareAfter = Dopo:
 ComparePassword = Il file scelto è protetto da password: aprilo, togli la protezione e riprova.
 CompareNoText = Nessun testo da confrontare. Per una scansione, riconosci prima il testo (OCR).
+AiChoose = Intelligenza artificiale
+OwnAccessAi = Il tuo accesso personale all'IA
+ApiKeyExplainOther = L'assistente usa la tua chiave API personale di {0}. Resta su questo dispositivo, e il testo del documento va direttamente a {0}. Il consumo è addebitato sul tuo account, a consumo (separato da un abbonamento).
+ApiKeyStepsOther = 1. Crea un account su {0}\n2. Aggiungi un metodo di pagamento o dei crediti\n3. Crea una chiave API, poi incollala qui sotto
+ApiKeyLabelOther = Chiave API
+ModelOther = Modello (nome esatto, modificabile)
+LoadModels = Mostra i modelli del mio account
+ModelsLoadFailed = Elenco non disponibile: {0}
+TranslateWithAi = Con {0}
+TranslateAiDesc = Ottima qualità, con la tua chiave API. Il testo viene inviato a {0}.
+TranslateNeedAiKey = La traduzione passa da {0}: aggiungi la tua chiave API nelle impostazioni dell'assistente.
 """

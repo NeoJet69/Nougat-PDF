@@ -720,4 +720,15 @@ CompareBefore = Înainte:
 CompareAfter = După:
 ComparePassword = Fișierul ales este protejat cu parolă: deschideți-l, eliminați protecția, apoi încercați din nou.
 CompareNoText = Niciun text de comparat. Pentru o scanare, recunoașteți mai întâi textul (OCR).
+AiChoose = Inteligență artificială
+OwnAccessAi = Propriul acces la IA
+ApiKeyExplainOther = Asistentul folosește cheia API personală {0}. Rămâne pe acest dispozitiv, iar textul documentului merge direct la {0}. Consumul este facturat în contul dvs., după utilizare (separat de un abonament).
+ApiKeyStepsOther = 1. Creați un cont pe {0}\n2. Adăugați o metodă de plată sau credite\n3. Creați o cheie API, apoi lipiți-o mai jos
+ApiKeyLabelOther = Cheie API
+ModelOther = Model (nume exact, modificabil)
+LoadModels = Afișați modelele contului meu
+ModelsLoadFailed = Listă indisponibilă: {0}
+TranslateWithAi = Cu {0}
+TranslateAiDesc = Calitate foarte bună, cu cheia dvs. API. Textul este trimis la {0}.
+TranslateNeedAiKey = Traducerea trece prin {0}: adăugați cheia API în setările asistentului.
 """

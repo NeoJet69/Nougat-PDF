@@ -68,6 +68,7 @@ import app.nougat.pdf.engine.StandardFont
 import app.nougat.pdf.engine.TRANSLATION_LANGUAGES
 import app.nougat.pdf.engine.TranslatedParagraph
 import app.nougat.pdf.engine.translationLanguage
+import app.nougat.pdf.assistant.AiProvider
 import app.nougat.pdf.i18n.Str
 import app.nougat.pdf.i18n.tr
 import app.nougat.pdf.viewer.DocumentSession
@@ -111,11 +112,15 @@ fun TranslateDialog(state: ViewerState, onDismiss: () -> Unit) {
                         EngineRow(tr(Str.TranslateDevice), tr(Str.TranslateDeviceDesc), engine == TranslationEngine.Device) { engine = TranslationEngine.Device }
                     }
                     if (t.canClaude) {
-                        EngineRow(tr(Str.TranslateClaude), tr(Str.TranslateClaudeDesc), engine == TranslationEngine.Claude) { engine = TranslationEngine.Claude }
+                        EngineRow(
+                            if (state.assistantProvider == AiProvider.Claude) tr(Str.TranslateClaude) else tr(Str.TranslateWithAi, state.assistantProvider.displayName),
+                            if (state.assistantProvider == AiProvider.Claude) tr(Str.TranslateClaudeDesc) else tr(Str.TranslateAiDesc, state.assistantProvider.displayName),
+                            engine == TranslationEngine.Claude,
+                        ) { engine = TranslationEngine.Claude }
                     }
                 }
                 if (needsKey) {
-                    Text(tr(Str.TranslateNeedKey), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    Text(if (state.assistantProvider == AiProvider.Claude) tr(Str.TranslateNeedKey) else tr(Str.TranslateNeedAiKey, state.assistantProvider.displayName), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                     TextButton(onClick = state::askApiKey) { Text(tr(Str.TranslateAddKey)) }
                 }
                 if (engine == TranslationEngine.Device && state.deviceAi != DeviceAiStatus.Unavailable) {

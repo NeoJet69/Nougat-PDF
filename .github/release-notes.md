@@ -13,6 +13,9 @@
 
 ## Nouveau
 
+- **Choisissez votre IA** : Claude, ChatGPT, Gemini, Mistral ou Grok, chacune avec votre propre clé API (assistant, traduction, censure, résumés).
+- **Comparer deux versions** d'un document : un rapport PDF montre ce qui a changé, mots modifiés en gras.
+- **Rogner à la main** : tirez un cadre autour de ce qu'il faut garder.
 - **Notes vocales** : une réunion ou un appel est transcrit phrase par phrase, avec qui parle, puis devient un PDF (résumé, décisions et tâches avec l'IA si vous voulez).
 - **Filigrane** (texte, image ou page d'un PDF, comme un papier à en-tête) et **protection** avec droits : interdire la copie ou la modification, autoriser l'impression.
 - **OCR d'une zone** : entourez une partie de la page, le texte est reconnu, à copier ou à poser sur la page.
@@ -38,6 +41,6 @@ Nougat PDF est un logiciel libre sous **licence MIT**, en partenariat avec Artis
 - Organiser les pages : pivoter, déplacer, supprimer, extraire, fusionner
 - Protéger par mot de passe, imprimer, partager
 - 24 langues, dont 8 dialectes… et le Miaou 🐱
-- Assistant Claude intégré (facultatif : il faut sa propre clé API Anthropic, payante à l'usage ; tout le reste fonctionne sans)
+- Assistant IA intégré : Claude, ChatGPT, Gemini, Mistral ou Grok (facultatif : il faut sa propre clé API, payante à l'usage ; tout le reste fonctionne sans)
 
 Par NeoJet, Nougat 🐱 et Caramel ✨

@@ -190,7 +190,7 @@ Bouton 🌐 de l'accueil, ou menu ⋮ → Langue. Par défaut, la langue de l'ap
 Les dialectes ont été écrits avec soin mais sans relecture par des locuteurs natifs : les
 corrections sont les bienvenues (fichiers `shared/src/commonMain/kotlin/app/nougat/pdf/i18n/`).
 
-## Assistant Claude (intelligence artificielle)
+## Assistant IA : Claude, ChatGPT, Gemini, Mistral ou Grok
 
 Bouton ✨ **Claude** du dock : Claude lit le document ouvert et agit dessus. Exemples : « résume ce document »,
 « corrige les fautes de la page 2 », « traduis cette page en anglais », « remplace Dupont par Martin
@@ -205,6 +205,13 @@ page, et tout s'annule avec le bouton Annuler.
 3. API Keys → Create Key, puis coller la clé dans les réglages de l'assistant (⚙)
 
 La clé reste sur l'appareil. Modèles proposés : Claude Opus 5.5 (par défaut), Sonnet 5.5, Haiku 5.5.
+
+**Autres IA** : dans les réglages (⚙), on peut choisir **ChatGPT** (platform.openai.com/api-keys),
+**Gemini** (aistudio.google.com/apikey), **Mistral** (console.mistral.ai/api-keys) ou **Grok**
+(console.x.ai), chacune avec sa propre clé. Une clé et un modèle sont gardés par IA ; « Voir les
+modèles de mon compte » charge la liste du fournisseur, et le nom du modèle reste modifiable. Le
+texte part directement de l'appareil chez l'IA choisie. La traduction, la censure et les résumés
+utilisent la même IA.
 L'assistant est la seule partie de Nougat qui utilise Internet.
 
 ## Lire

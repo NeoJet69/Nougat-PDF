@@ -719,4 +719,15 @@ CompareBefore = Före:
 CompareAfter = Efter:
 ComparePassword = Den valda filen är lösenordsskyddad: öppna den, ta bort skyddet och försök igen.
 CompareNoText = Ingen text att jämföra. För en skanning, känn igen texten först (OCR).
+AiChoose = Artificiell intelligens
+OwnAccessAi = Din egen åtkomst till AI:n
+ApiKeyExplainOther = Assistenten använder din personliga API-nyckel från {0}. Den stannar på den här enheten, och dokumentets text går direkt till {0}. Förbrukningen debiteras ditt konto efter användning (separat från ett abonnemang).
+ApiKeyStepsOther = 1. Skapa ett konto på {0}\n2. Lägg till ett betalsätt eller krediter\n3. Skapa en API-nyckel och klistra in den nedan
+ApiKeyLabelOther = API-nyckel
+ModelOther = Modell (exakt namn, kan ändras)
+LoadModels = Visa modellerna i mitt konto
+ModelsLoadFailed = Listan är inte tillgänglig: {0}
+TranslateWithAi = Med {0}
+TranslateAiDesc = Mycket bra kvalitet, med din API-nyckel. Texten skickas till {0}.
+TranslateNeedAiKey = Översättningen går via {0}: lägg till din API-nyckel i assistentens inställningar.
 """

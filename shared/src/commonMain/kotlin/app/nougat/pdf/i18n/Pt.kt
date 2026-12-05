@@ -719,4 +719,15 @@ CompareBefore = Antes:
 CompareAfter = Depois:
 ComparePassword = O ficheiro escolhido está protegido por palavra-passe: abra-o, retire a proteção e tente novamente.
 CompareNoText = Não há texto para comparar. Para uma digitalização, reconheça primeiro o texto (OCR).
+AiChoose = Inteligência artificial
+OwnAccessAi = O seu próprio acesso à IA
+ApiKeyExplainOther = O assistente usa a sua chave API pessoal de {0}. Fica neste dispositivo, e o texto do documento vai diretamente para {0}. O consumo é faturado na sua conta, por utilização (separado de uma subscrição).
+ApiKeyStepsOther = 1. Crie uma conta em {0}\n2. Adicione um meio de pagamento ou créditos\n3. Crie uma chave API e cole-a abaixo
+ApiKeyLabelOther = Chave API
+ModelOther = Modelo (nome exato, editável)
+LoadModels = Ver os modelos da minha conta
+ModelsLoadFailed = Lista indisponível: {0}
+TranslateWithAi = Com {0}
+TranslateAiDesc = Muito boa qualidade, com a sua chave API. O texto é enviado para {0}.
+TranslateNeedAiKey = A tradução passa por {0}: adicione a sua chave API nas definições do assistente.
 """

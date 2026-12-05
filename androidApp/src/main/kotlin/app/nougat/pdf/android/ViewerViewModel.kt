@@ -4,7 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import app.nougat.pdf.assistant.ClaudeAssistantEngine
+import app.nougat.pdf.assistant.MultiAssistantEngine
 import app.nougat.pdf.engine.AndroidPdfEngine
 import app.nougat.pdf.viewer.Tool
 import app.nougat.pdf.viewer.ViewerState
@@ -16,7 +16,7 @@ import app.nougat.pdf.i18n.tr
 /** Garde le document ouvert quand l'ecran tourne. */
 class ViewerViewModel(app: Application) : AndroidViewModel(app) {
     val files = AndroidFiles(app)
-    val state = ViewerState(AndroidPdfEngine(app), viewModelScope, files, ClaudeAssistantEngine()).apply {
+    val state = ViewerState(AndroidPdfEngine(app), viewModelScope, files, MultiAssistantEngine()).apply {
         // Sur telephone, un doigt fait defiler : on choisit l'outil (stylo...) ensuite.
         tools.tool = Tool.Pan
     }

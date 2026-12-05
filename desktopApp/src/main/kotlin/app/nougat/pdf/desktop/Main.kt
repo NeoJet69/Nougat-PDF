@@ -19,7 +19,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.compose.ui.window.WindowPlacement
-import app.nougat.pdf.assistant.ClaudeAssistantEngine
+import app.nougat.pdf.assistant.MultiAssistantEngine
 import app.nougat.pdf.engine.DesktopPdfEngine
 import app.nougat.pdf.ui.NougatApp
 import app.nougat.pdf.ui.NougatIcons
@@ -43,7 +43,7 @@ fun main(args: Array<String>) = application {
     // La fenetre, pour y rattacher les boites de dialogue.
     var frame by remember { mutableStateOf<Frame?>(null) }
     val files = remember { DesktopFiles { frame } }
-    val state = remember { ViewerState(DesktopPdfEngine(), scope, files, ClaudeAssistantEngine()) }
+    val state = remember { ViewerState(DesktopPdfEngine(), scope, files, MultiAssistantEngine()) }
     val pickAndOpen = { files.chooseFile(tr(Str.OpenPdf), FileDialog.LOAD, "*.pdf")?.let(state::openFile); Unit }
 
     // Double-clic sur un PDF dans l'Explorateur Windows : le fichier arrive ici.

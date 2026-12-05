@@ -125,6 +125,13 @@
       mot par mot ; un rapport PDF liste les passages modifiés, ajoutés et retirés, mots changés en
       gras. Idée suivante : surligner les différences directement sur les pages.
 
+- [x] Plusieurs IA avec sa propre clé : Claude (SDK Anthropic), ChatGPT, Gemini, Mistral et Grok (API
+      « compatible OpenAI », même moteur). Une clé et un modèle gardés par IA ; liste des modèles du
+      compte ; nom du modèle modifiable. À tester avec de vraies clés (outils, images de page ;
+      Mistral : pas d'image dans la conversation).
+- [ ] Page de confidentialité du site : le texte part chez l'IA choisie (Anthropic, OpenAI, Google,
+      Mistral ou xAI), plus seulement Anthropic ; et le micro pour les notes vocales.
+
 ## Idées reprises de PDF Craft (oomol-lab/pdf-craft, MIT)
 
 - [x] Export Markdown plus propre : en-têtes et pieds de page répétés retirés (titre courant,

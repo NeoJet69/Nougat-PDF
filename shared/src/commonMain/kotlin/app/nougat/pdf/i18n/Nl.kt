@@ -719,4 +719,15 @@ CompareBefore = Voor:
 CompareAfter = Na:
 ComparePassword = Het gekozen bestand is beveiligd met een wachtwoord: open het, verwijder de beveiliging en probeer het opnieuw.
 CompareNoText = Geen tekst om te vergelijken. Herken bij een scan eerst de tekst (OCR).
+AiChoose = Kunstmatige intelligentie
+OwnAccessAi = Uw eigen toegang tot de AI
+ApiKeyExplainOther = De assistent gebruikt uw persoonlijke API-sleutel van {0}. Die blijft op dit apparaat, en de tekst van het document gaat rechtstreeks naar {0}. Het verbruik wordt naar gebruik op uw account gefactureerd (los van een abonnement).
+ApiKeyStepsOther = 1. Maak een account aan op {0}\n2. Voeg een betaalmethode of tegoed toe\n3. Maak een API-sleutel en plak die hieronder
+ApiKeyLabelOther = API-sleutel
+ModelOther = Model (exacte naam, aanpasbaar)
+LoadModels = Modellen van mijn account tonen
+ModelsLoadFailed = Lijst niet beschikbaar: {0}
+TranslateWithAi = Met {0}
+TranslateAiDesc = Zeer goede kwaliteit, met uw API-sleutel. De tekst wordt naar {0} gestuurd.
+TranslateNeedAiKey = De vertaling loopt via {0}: voeg uw API-sleutel toe in de instellingen van de assistent.
 """

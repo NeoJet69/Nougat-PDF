@@ -108,4 +108,6 @@ enum class Str {
     TransferFirewallButton, TransferFirewallDone, TransferFirewallFailed, TransferPrivateNetwork,
     CropAuto, CropManual, CropManualHint, CropWhichPages, CropThisPage, CropAllPages,
     CompareDocuments, Comparing, CompareTitle, CompareSubtitle, CompareSummary, CompareIdentical, ComparePage, CompareAdded, CompareRemoved, CompareBefore, CompareAfter, ComparePassword, CompareNoText,
+    AiChoose, OwnAccessAi, ApiKeyExplainOther, ApiKeyStepsOther, ApiKeyLabelOther, ModelOther, LoadModels, ModelsLoadFailed,
+    TranslateWithAi, TranslateAiDesc, TranslateNeedAiKey,
 }

@@ -719,4 +719,15 @@ CompareBefore = 之前：
 CompareAfter = 之后：
 ComparePassword = 所选文件受密码保护：请打开它，移除保护，然后重试。
 CompareNoText = 没有可比较的文本。若是扫描件，请先识别文字（OCR）。
+AiChoose = 人工智能
+OwnAccessAi = 您自己的 AI 访问权限
+ApiKeyExplainOther = 助手使用您个人的 {0} API 密钥。密钥保存在本设备上，文档文本直接发送到 {0}。用量按使用情况计入您的账户（与订阅分开）。
+ApiKeyStepsOther = 1. 在 {0} 创建账户\n2. 添加付款方式或额度\n3. 创建 API 密钥，然后粘贴到下方
+ApiKeyLabelOther = API 密钥
+ModelOther = 模型（准确名称，可修改）
+LoadModels = 显示我账户的模型
+ModelsLoadFailed = 列表不可用：{0}
+TranslateWithAi = 使用 {0}
+TranslateAiDesc = 质量很好，使用您的 API 密钥。文本将发送到 {0}。
+TranslateNeedAiKey = 翻译通过 {0} 进行：请在助手设置中添加您的 API 密钥。
 """

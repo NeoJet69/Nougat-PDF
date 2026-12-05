@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.nougat.pdf.assistant.AssistantEngine
 import app.nougat.pdf.assistant.AssistantModels
+import app.nougat.pdf.assistant.AiProvider
 import app.nougat.pdf.assistant.AssistantSettings
 import app.nougat.pdf.assistant.AssistantUiState
 import app.nougat.pdf.assistant.ChatItem
@@ -179,24 +180,46 @@ class ViewerState(
     val assistant = AssistantUiState()
     val assistantAvailable: Boolean get() = assistantEngine != null
 
-    /** Cle API Anthropic de l'utilisateur (stockee seulement sur cet appareil). */
-    var apiKey by mutableStateOf(runCatching { files.loadSetting(SETTING_API_KEY) }.getOrNull().orEmpty())
+    /** L'IA choisie (Claude, ChatGPT, Gemini, Mistral, Grok) : chacune a sa cle, gardee sur cet appareil. */
+    var assistantProvider by mutableStateOf(AiProvider.of(runCatching { files.loadSetting(SETTING_PROVIDER) }.getOrNull()))
         private set
-    var assistantModel by mutableStateOf(
-        runCatching { files.loadSetting(SETTING_MODEL) }.getOrNull()?.takeIf { it.isNotBlank() } ?: AssistantModels.DEFAULT,
-    )
+
+    /** Cle API de l'utilisateur pour l'IA choisie (stockee seulement sur cet appareil). */
+    var apiKey by mutableStateOf(savedKey(assistantProvider))
+        private set
+    var assistantModel by mutableStateOf(savedModel(assistantProvider))
         private set
     private var assistantJob: Job? = null
 
-    fun saveAssistantSettings(key: String, model: String) {
+    /** La cle enregistree pour [provider] (vide s'il n'y en a pas). */
+    fun savedKey(provider: AiProvider): String = runCatching { files.loadSetting(keySetting(provider)) }.getOrNull().orEmpty()
+
+    fun savedModel(provider: AiProvider): String =
+        runCatching { files.loadSetting(modelSetting(provider)) }.getOrNull()?.takeIf { it.isNotBlank() } ?: provider.defaultModel
+
+    /** Les reglages a envoyer a l'IA, ou null sans cle. */
+    fun aiSettings(): AssistantSettings? = apiKey.takeIf { it.isNotBlank() }?.let { AssistantSettings(it, assistantModel, assistantProvider) }
+
+    /** Les modeles du compte, charges a la demande dans les reglages. */
+    suspend fun accountModels(provider: AiProvider, key: String): List<String> =
+        assistantEngine?.models(AssistantSettings(key.trim(), provider.defaultModel, provider)).orEmpty()
+
+    fun saveAssistantSettings(provider: AiProvider, key: String, model: String) {
+        if (provider != assistantProvider) resetAssistant()
+        assistantProvider = provider
         apiKey = key.trim()
-        assistantModel = model
+        assistantModel = model.trim().ifBlank { provider.defaultModel }
         runCatching {
-            files.saveSetting(SETTING_API_KEY, apiKey)
-            files.saveSetting(SETTING_MODEL, model)
+            files.saveSetting(SETTING_PROVIDER, provider.id)
+            files.saveSetting(keySetting(provider), apiKey)
+            files.saveSetting(modelSetting(provider), assistantModel)
         }
         assistant.showSettings = false
     }
+
+    private fun keySetting(p: AiProvider) = if (p == AiProvider.Claude) SETTING_API_KEY else "$SETTING_API_KEY.${p.id}"
+
+    private fun modelSetting(p: AiProvider) = if (p == AiProvider.Claude) SETTING_MODEL else "$SETTING_MODEL.${p.id}"
 
     fun sendToAssistant(text: String) {
         val engine = assistantEngine ?: return
@@ -215,7 +238,7 @@ class ViewerState(
         assistant.running = true
         assistantJob = scope.launch {
             try {
-                engine.send(message, AssistantSettings(apiKey, assistantModel), NougatToolbox(this@ViewerState)) { item ->
+                engine.send(message, AssistantSettings(apiKey, assistantModel, assistantProvider), NougatToolbox(this@ViewerState)) { item ->
                     assistant.items.add(item)
                 }
             } catch (e: CancellationException) {
@@ -238,7 +261,7 @@ class ViewerState(
     /** La traduction du document affiche (par-dessus les pages ; le document ne change pas). */
     val translation = TranslationState(
         engine, assistantEngine, scope, files,
-        claude = { apiKey.takeIf { it.isNotBlank() }?.let { AssistantSettings(it, assistantModel) } },
+        claude = { aiSettings() },
         showMessage = { toast = it },
     )
 
@@ -775,7 +798,7 @@ class ViewerState(
     /** La censure du document : ce qu'il faut chercher, puis les trouvailles a verifier. */
     val censor = CensorState(
         engine, assistantEngine, files,
-        claude = { apiKey.takeIf { it.isNotBlank() }?.let { AssistantSettings(it, assistantModel) } },
+        claude = { aiSettings() },
     )
 
     /** Cherche ce qu'il faut cacher ; les trouvailles s'affichent ensuite sur les pages. */
@@ -995,7 +1018,7 @@ class ViewerState(
                 val instructions = VoiceNotes.summaryInstructions(app.nougat.pdf.i18n.I18n.lang.nativeName)
                 summary = try {
                     engine.deviceDigest(text, instructions)
-                        ?: assistantEngine?.takeIf { apiKey.isNotBlank() }?.digest(text, instructions, AssistantSettings(apiKey, assistantModel))
+                        ?: assistantEngine?.takeIf { apiKey.isNotBlank() }?.digest(text, instructions, AssistantSettings(apiKey, assistantModel, assistantProvider))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
@@ -1466,7 +1489,7 @@ class ViewerState(
                 val claude = assistantEngine
                 if (digest == null && claude != null && apiKey.isNotBlank()) {
                     try {
-                        digest = LetterTasks.parseAnswer(claude.digest(content, instructions, AssistantSettings(apiKey, assistantModel)))
+                        digest = LetterTasks.parseAnswer(claude.digest(content, instructions, AssistantSettings(apiKey, assistantModel, assistantProvider)))
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
@@ -2283,6 +2306,7 @@ class ViewerState(
     private companion object {
         const val SETTING_API_KEY = "assistant.apiKey"
         const val SETTING_MODEL = "assistant.model"
+        const val SETTING_PROVIDER = "assistant.provider"
         const val SETTING_THEME = "theme"
         const val SETTING_RECENTS = "recents"
         const val SETTING_LANGUAGE = "language"
