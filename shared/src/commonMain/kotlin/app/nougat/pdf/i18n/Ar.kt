@@ -731,4 +731,8 @@ ModelsLoadFailed = القائمة غير متاحة: {0}
 TranslateWithAi = باستخدام {0}
 TranslateAiDesc = جودة عالية جدًا، باستخدام مفتاح API الخاص بك. يُرسل النص إلى {0}.
 TranslateNeedAiKey = تتم الترجمة عبر {0}: أضف مفتاح API في إعدادات المساعد.
+StraightenAuto = تلقائيًا
+StraightenManual = التقويم يدويًا
+StraightenAngle = الزاوية: {0}°
+StraightenHint = حاذِ أسطر النص مع الشبكة.
 """

@@ -98,6 +98,9 @@ interface EditableDoc {
     /** Redresse les pages [pages] un peu penchees (scans). Renvoie le nombre de pages redressees. */
     fun straighten(pages: List<Int>): Int = 0
 
+    /** Fait tourner le contenu des pages [pages] de [degrees] degres (redresser a la main). */
+    fun rotateContent(pages: List<Int>, degrees: Float): Int = 0
+
     /** Recompresse les images du document au niveau [level]. Renvoie le nombre d'images allegees. */
     fun compressImages(level: CompressLevel): Int = 0
 

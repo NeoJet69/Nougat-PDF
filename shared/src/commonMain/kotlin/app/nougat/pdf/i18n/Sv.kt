@@ -730,4 +730,8 @@ ModelsLoadFailed = Listan är inte tillgänglig: {0}
 TranslateWithAi = Med {0}
 TranslateAiDesc = Mycket bra kvalitet, med din API-nyckel. Texten skickas till {0}.
 TranslateNeedAiKey = Översättningen går via {0}: lägg till din API-nyckel i assistentens inställningar.
+StraightenAuto = Automatiskt
+StraightenManual = Räta upp för hand
+StraightenAngle = Vinkel: {0}°
+StraightenHint = Rikta in textraderna efter rutnätet.
 """

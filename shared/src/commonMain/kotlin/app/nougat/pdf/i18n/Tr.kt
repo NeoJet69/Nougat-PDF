@@ -730,4 +730,8 @@ ModelsLoadFailed = Liste kullanılamıyor: {0}
 TranslateWithAi = {0} ile
 TranslateAiDesc = API anahtarınızla çok iyi kalite. Metin {0} hizmetine gönderilir.
 TranslateNeedAiKey = Çeviri {0} üzerinden yapılır: API anahtarınızı asistan ayarlarına ekleyin.
+StraightenAuto = Otomatik
+StraightenManual = Elle düzelt
+StraightenAngle = Açı: {0}°
+StraightenHint = Metin satırlarını ızgarayla hizalayın.
 """

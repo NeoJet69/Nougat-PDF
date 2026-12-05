@@ -73,6 +73,23 @@ internal fun cropToAndroid(doc: PDDocument, pages: List<Int>, frame: NormRect): 
     return count
 }
 
+internal fun rotateContentAndroid(doc: PDDocument, pages: List<Int>, degrees: Float): Int {
+    if (degrees == 0f) return 0
+    var count = 0
+    for (index in pages) {
+        if (index !in 0 until doc.numberOfPages) continue
+        val page = doc.getPage(index)
+        val m = PageTools.straightenMatrix(geometryOf(doc, index), degrees)
+        PDPageContentStream(doc, page, PDPageContentStream.AppendMode.PREPEND, true).use { cs ->
+            cs.saveGraphicsState()
+            cs.transform(Matrix(m[0], m[1], m[2], m[3], m[4], m[5]))
+        }
+        PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true).use { it.restoreGraphicsState() }
+        count++
+    }
+    return count
+}
+
 internal fun straightenAndroid(doc: PDDocument, src: File?, pages: List<Int>): Int {
     var count = 0
     for (index in pages) {

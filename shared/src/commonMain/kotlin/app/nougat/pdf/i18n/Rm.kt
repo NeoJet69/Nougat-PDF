@@ -731,4 +731,8 @@ ModelsLoadFailed = Liste nicht verfügbar: {0}
 TranslateWithAi = Mit {0}
 TranslateAiDesc = Sehr gute Qualität, mit Ihrem API-Schlüssel. Der Text wird an {0} gesendet.
 TranslateNeedAiKey = Die Übersetzung läuft über {0}: Fügen Sie Ihren API-Schlüssel in den Einstellungen des Assistenten hinzu.
+StraightenAuto = Automatisch
+StraightenManual = Von Hand ausrichten
+StraightenAngle = Winkel: {0}°
+StraightenHint = Richten Sie die Textzeilen am Raster aus.
 """

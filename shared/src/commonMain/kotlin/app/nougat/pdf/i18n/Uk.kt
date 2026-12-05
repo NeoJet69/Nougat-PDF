@@ -730,4 +730,8 @@ ModelsLoadFailed = Список недоступний: {0}
 TranslateWithAi = З {0}
 TranslateAiDesc = Дуже добра якість, з вашим API-ключем. Текст надсилається до {0}.
 TranslateNeedAiKey = Переклад виконується через {0}: додайте API-ключ у налаштуваннях асистента.
+StraightenAuto = Автоматично
+StraightenManual = Вирівняти вручну
+StraightenAngle = Кут: {0}°
+StraightenHint = Вирівняйте рядки тексту за сіткою.
 """

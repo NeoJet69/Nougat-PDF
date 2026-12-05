@@ -202,6 +202,8 @@ private class AndroidEditableDoc(
 
     override fun straighten(pages: List<Int>): Int = straightenAndroid(doc, src, pages)
 
+    override fun rotateContent(pages: List<Int>, degrees: Float): Int = rotateContentAndroid(doc, pages, degrees)
+
     override fun compressImages(level: CompressLevel): Int = compressImagesAndroid(doc, level)
 
     override fun moveTextBlocks(index: Int, blocks: List<TextBlock>, dx: Float, dy: Float, scale: Float) =

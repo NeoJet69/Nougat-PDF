@@ -730,4 +730,8 @@ ModelsLoadFailed = List unavailable: {0}
 TranslateWithAi = With {0}
 TranslateAiDesc = Very good quality, with your API key. The text is sent to {0}.
 TranslateNeedAiKey = Translation goes through {0}: add your API key in the assistant settings.
+StraightenAuto = Automatically
+StraightenManual = Straighten by hand
+StraightenAngle = Angle: {0}°
+StraightenHint = Line up the text lines with the grid.
 """

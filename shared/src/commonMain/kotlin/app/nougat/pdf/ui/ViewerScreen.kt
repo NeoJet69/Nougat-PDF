@@ -671,8 +671,21 @@ private fun EditToolsTray(state: ViewerState, session: DocumentSession) {
         IslandButton(NougatIcons.Compress, tr(Str.Compress), onClick = { state.compressOpen = true }, size = 40.dp, iconSize = 21.dp)
         IslandButton(NougatIcons.Numbers, tr(Str.Stamp), onClick = { state.stampOpen = true }, size = 40.dp, iconSize = 21.dp)
         CropButton(state, all)
-        IslandButton(NougatIcons.Straighten, tr(Str.Straighten), onClick = { state.straightenPages(all) }, size = 40.dp, iconSize = 21.dp)
+        StraightenButton(state, all)
         IslandButton(NougatIcons.Shield, tr(Str.Finalize), onClick = { state.finalizeOpen = true }, size = 40.dp, iconSize = 21.dp)
+    }
+}
+
+/** « Redresser » : automatiquement, ou a la main avec un curseur d'angle. */
+@Composable
+private fun StraightenButton(state: ViewerState, all: Set<Int>) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IslandButton(NougatIcons.Straighten, tr(Str.Straighten), onClick = { open = true }, size = 40.dp, iconSize = 21.dp)
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(20.dp)) {
+            DropdownMenuItem(text = { Text(tr(Str.StraightenAuto)) }, onClick = { open = false; state.straightenPages(all) })
+            DropdownMenuItem(text = { Text(tr(Str.StraightenManual)) }, onClick = { open = false; state.openManualStraighten() })
+        }
     }
 }
 

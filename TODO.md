@@ -72,8 +72,9 @@
 - [ ] Barre du bas plus claire : regrouper les outils au lieu du menu ⋮ (Censurer, Remplir un
       formulaire papier…), et dans Éditer faire apparaître les outils de pages (Compresser, Numéros
       de page, Rogner, Redresser), comme Annoter montre ses outils.
-- [ ] Rogner à la main (cadre à tirer à la souris ou au doigt), en plus du rognage automatique.
-- [ ] Redresser à la main (faire tourner la page à la souris ou au doigt) si l'automatique se trompe.
+- [x] Rogner à la main (cadre à tirer à la souris ou au doigt), en plus du rognage automatique.
+- [x] Redresser à la main : curseur d'angle (±15°, par demi-degré) avec aperçu et grille, pour
+      cette page ou toutes.
 
 ## Demandé le 14 novembre
 
@@ -142,7 +143,7 @@
 
 ## Autres idées
 
-- [ ] Comparer deux versions d'un document.
+- [x] Comparer deux versions d'un document.
 - [x] Envoyer un PDF du téléphone au PC par le Wi-Fi local (QR code, sans cloud).
 - [ ] Notes de frais : tickets scannés, montant, date et TVA vers un PDF et un tableau.
 - [ ] Traduire sur Windows sans Internet.

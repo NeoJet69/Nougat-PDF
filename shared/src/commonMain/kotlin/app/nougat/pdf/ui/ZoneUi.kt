@@ -1,6 +1,18 @@
 package app.nougat.pdf.ui
 
 import androidx.compose.foundation.Canvas
+import kotlin.math.roundToInt
+import app.nougat.pdf.viewer.DocumentSession
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.Slider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -115,5 +127,51 @@ fun CropChoiceDialog(state: ViewerState) {
             }
         },
         dismissButton = { TextButton(onClick = { state.cropChoice = null }) { Text(tr(Str.Cancel)) } },
+    )
+}
+
+/** Redresser a la main : un curseur d'angle, l'apercu de la page tourne, avec une grille. */
+@Composable
+fun StraightenDialog(state: ViewerState, session: DocumentSession, page: Int) {
+    var degrees by remember(page) { mutableStateOf(0f) }
+    var image by remember(page) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(page) { image = runCatching { session.thumbnail(page, 360) }.getOrNull() }
+    AlertDialog(
+        onDismissRequest = { state.manualStraightenPage = null },
+        icon = { Icon(NougatIcons.Straighten, contentDescription = null) },
+        title = { Text(tr(Str.StraightenManual)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(240.dp).clipToBounds(), contentAlignment = Alignment.Center) {
+                    image?.let {
+                        // Angle positif = sens inverse des aiguilles d'une montre, comme sur la page.
+                        Image(it, contentDescription = null, modifier = Modifier.fillMaxSize().rotate(-degrees))
+                    }
+                    Canvas(Modifier.fillMaxSize()) {
+                        val step = size.minDimension / 8f
+                        var x = step
+                        while (x < size.width) {
+                            drawLine(Color(0x553B82F6), Offset(x, 0f), Offset(x, size.height))
+                            x += step
+                        }
+                        var y = step
+                        while (y < size.height) {
+                            drawLine(Color(0x553B82F6), Offset(0f, y), Offset(size.width, y))
+                            y += step
+                        }
+                    }
+                }
+                Text(tr(Str.StraightenAngle, ((degrees * 10).roundToInt() / 10f).toString()))
+                Slider(value = degrees, onValueChange = { degrees = (it * 2).roundToInt() / 2f }, valueRange = -15f..15f, steps = 59)
+                Text(tr(Str.StraightenHint), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { state.rotatePageContent(page, degrees, allPages = true) }, enabled = degrees != 0f) { Text(tr(Str.CropAllPages)) }
+                Button(onClick = { state.rotatePageContent(page, degrees, allPages = false) }, enabled = degrees != 0f) { Text(tr(Str.CropThisPage)) }
+            }
+        },
+        dismissButton = { TextButton(onClick = { state.manualStraightenPage = null }) { Text(tr(Str.Cancel)) } },
     )
 }

@@ -730,4 +730,8 @@ ModelsLoadFailed = Lijst niet beschikbaar: {0}
 TranslateWithAi = Met {0}
 TranslateAiDesc = Zeer goede kwaliteit, met uw API-sleutel. De tekst wordt naar {0} gestuurd.
 TranslateNeedAiKey = De vertaling loopt via {0}: voeg uw API-sleutel toe in de instellingen van de assistent.
+StraightenAuto = Automatisch
+StraightenManual = Handmatig rechtzetten
+StraightenAngle = Hoek: {0}°
+StraightenHint = Lijn de tekstregels uit met het raster.
 """

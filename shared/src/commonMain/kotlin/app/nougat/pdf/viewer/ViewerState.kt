@@ -908,6 +908,27 @@ class ViewerState(
         }
     }
 
+    /** Redresser a la main : la page montree dans la fenetre (null = fenetre fermee). */
+    var manualStraightenPage: Int? by mutableStateOf(null)
+
+    fun openManualStraighten() {
+        val s = session ?: return
+        manualStraightenPage = s.visiblePage
+    }
+
+    fun rotatePageContent(page: Int, degrees: Float, allPages: Boolean) {
+        manualStraightenPage = null
+        val s = session ?: return
+        if (degrees == 0f) return
+        val pages = if (allPages) (0 until s.pageCount).toList() else listOf(page)
+        scope.launch {
+            var count = 0
+            if (editNow(tr(Str.Straightening), s.password) { count = it.rotateContent(pages, degrees) }) {
+                toast = trn(Str.Straightened, count)
+            }
+        }
+    }
+
     /** Allege le document (images recompressees) ; la taille avant et apres s'affiche. */
     fun compressDocument(level: CompressLevel) {
         compressOpen = false

@@ -731,4 +731,8 @@ ModelsLoadFailed = Liste indisponible : {0}
 TranslateWithAi = Avec {0}
 TranslateAiDesc = Très bonne qualité, avec votre clé API. Le texte est envoyé à {0}.
 TranslateNeedAiKey = La traduction passe par {0} : ajoutez votre clé API dans les réglages de l'assistant.
+StraightenAuto = Automatiquement
+StraightenManual = Redresser à la main
+StraightenAngle = Angle : {0}°
+StraightenHint = Alignez les lignes du texte sur la grille.
 """

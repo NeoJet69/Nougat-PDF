@@ -110,4 +110,5 @@ enum class Str {
     CompareDocuments, Comparing, CompareTitle, CompareSubtitle, CompareSummary, CompareIdentical, ComparePage, CompareAdded, CompareRemoved, CompareBefore, CompareAfter, ComparePassword, CompareNoText,
     AiChoose, OwnAccessAi, ApiKeyExplainOther, ApiKeyStepsOther, ApiKeyLabelOther, ModelOther, LoadModels, ModelsLoadFailed,
     TranslateWithAi, TranslateAiDesc, TranslateNeedAiKey,
+    StraightenAuto, StraightenManual, StraightenAngle, StraightenHint,
 }

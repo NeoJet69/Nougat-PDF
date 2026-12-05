@@ -730,4 +730,8 @@ ModelsLoadFailed = Η λίστα δεν είναι διαθέσιμη: {0}
 TranslateWithAi = Με {0}
 TranslateAiDesc = Πολύ καλή ποιότητα, με το κλειδί API σας. Το κείμενο στέλνεται στο {0}.
 TranslateNeedAiKey = Η μετάφραση γίνεται μέσω {0}: προσθέστε το κλειδί API στις ρυθμίσεις του βοηθού.
+StraightenAuto = Αυτόματα
+StraightenManual = Ίσιωμα με το χέρι
+StraightenAngle = Γωνία: {0}°
+StraightenHint = Ευθυγραμμίστε τις γραμμές του κειμένου με το πλέγμα.
 """

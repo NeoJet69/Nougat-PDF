@@ -146,6 +146,8 @@ private class DesktopEditableDoc(private val doc: PDDocument, private var passwo
 
     override fun straighten(pages: List<Int>): Int = straightenWithPdfBox(doc, pages)
 
+    override fun rotateContent(pages: List<Int>, degrees: Float): Int = rotateContentWithPdfBox(doc, pages, degrees)
+
     override fun compressImages(level: CompressLevel): Int = compressImagesWithPdfBox(doc, level)
 
     override fun moveTextBlocks(index: Int, blocks: List<TextBlock>, dx: Float, dy: Float, scale: Float) =

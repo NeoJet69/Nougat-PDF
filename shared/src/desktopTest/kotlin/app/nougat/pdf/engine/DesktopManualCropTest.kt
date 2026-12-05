@@ -28,4 +28,22 @@ class DesktopManualCropTest {
             assertEquals(A4_HEIGHT / 2, box.lowerLeftY, 0.5f)
         }
     }
+
+    @Test
+    fun manual_straighten_turns_the_text_by_the_chosen_angle() = runTest {
+        val src = File(dir, "line.pdf").path
+        engine.create(src) { doc ->
+            doc.insertBlankPage(0, A4_WIDTH, A4_HEIGHT)
+            doc.draw(0) { c -> c.text(100f, 420f, "Une ligne de texte bien horizontale pour mesurer", 18f, 0xFF000000.toInt()) }
+        }
+        val dst = File(dir, "turned.pdf").path
+        var count = 0
+        engine.edit(src, null, dst) { count = it.rotateContent(listOf(0), 4f) }
+        assertEquals(1, count)
+        Loader.loadPDF(File(dst)).use { doc ->
+            val image = org.apache.pdfbox.rendering.PDFRenderer(doc).renderImageWithDPI(0, 100f, org.apache.pdfbox.rendering.ImageType.GRAY)
+            // L'analyse automatique mesure maintenant une pente d'environ 4 degres.
+            assertEquals(4f, kotlin.math.abs(PageTools.skewDegrees(image.toGrayImage())), 1f)
+        }
+    }
 }

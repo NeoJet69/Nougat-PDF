@@ -731,4 +731,8 @@ ModelsLoadFailed = Listă indisponibilă: {0}
 TranslateWithAi = Cu {0}
 TranslateAiDesc = Calitate foarte bună, cu cheia dvs. API. Textul este trimis la {0}.
 TranslateNeedAiKey = Traducerea trece prin {0}: adăugați cheia API în setările asistentului.
+StraightenAuto = Automat
+StraightenManual = Îndreptați manual
+StraightenAngle = Unghi: {0}°
+StraightenHint = Aliniați rândurile textului cu grila.
 """

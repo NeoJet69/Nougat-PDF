@@ -730,4 +730,8 @@ ModelsLoadFailed = 列表不可用：{0}
 TranslateWithAi = 使用 {0}
 TranslateAiDesc = 质量很好，使用您的 API 密钥。文本将发送到 {0}。
 TranslateNeedAiKey = 翻译通过 {0} 进行：请在助手设置中添加您的 API 密钥。
+StraightenAuto = 自动
+StraightenManual = 手动拉直
+StraightenAngle = 角度：{0}°
+StraightenHint = 将文字行与网格对齐。
 """

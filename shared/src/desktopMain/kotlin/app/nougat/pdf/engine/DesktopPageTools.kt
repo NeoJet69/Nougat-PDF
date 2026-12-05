@@ -70,6 +70,24 @@ internal fun displayFrameToPdf(g: PageGeometry, frame: NormRect): FloatArray {
     return floatArrayOf(xs.min(), ys.min(), xs.max(), ys.max())
 }
 
+/** Tourne le contenu des pages [pages] de [degrees] degres, autour du centre. */
+internal fun rotateContentWithPdfBox(doc: PDDocument, pages: List<Int>, degrees: Float): Int {
+    if (degrees == 0f) return 0
+    var count = 0
+    for (index in pages) {
+        if (index !in 0 until doc.numberOfPages) continue
+        val page = doc.getPage(index)
+        val m = PageTools.straightenMatrix(geometryOf(doc, index), degrees)
+        PDPageContentStream(doc, page, PDPageContentStream.AppendMode.PREPEND, true).use { cs ->
+            cs.saveGraphicsState()
+            cs.transform(Matrix(m[0], m[1], m[2], m[3], m[4], m[5]))
+        }
+        PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true).use { it.restoreGraphicsState() }
+        count++
+    }
+    return count
+}
+
 /** Redresse les pages [pages] un peu penchees. Renvoie le nombre de pages redressees. */
 internal fun straightenWithPdfBox(doc: PDDocument, pages: List<Int>): Int {
     val renderer = PDFRenderer(doc)

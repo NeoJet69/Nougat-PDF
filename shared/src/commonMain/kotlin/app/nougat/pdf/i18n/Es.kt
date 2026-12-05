@@ -730,4 +730,8 @@ ModelsLoadFailed = Lista no disponible: {0}
 TranslateWithAi = Con {0}
 TranslateAiDesc = Muy buena calidad, con su clave API. El texto se envía a {0}.
 TranslateNeedAiKey = La traducción pasa por {0}: añada su clave API en los ajustes del asistente.
+StraightenAuto = Automáticamente
+StraightenManual = Enderezar a mano
+StraightenAngle = Ángulo: {0}°
+StraightenHint = Alinee las líneas del texto con la cuadrícula.
 """

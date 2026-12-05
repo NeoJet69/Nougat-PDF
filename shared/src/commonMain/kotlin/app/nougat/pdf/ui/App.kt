@@ -128,6 +128,7 @@ fun NougatApp(
                 if (state.watermarkOpen && session != null) WatermarkDialog(state) { state.watermarkOpen = false }
                 state.zoneOcrResult?.let { if (session != null) ZoneOcrDialog(state, it) }
                 if (state.cropChoice != null && session != null) CropChoiceDialog(state)
+                state.manualStraightenPage?.let { page -> if (session != null) StraightenDialog(state, session, page) }
                 if (state.protectOpen && session != null) ProtectDialog(state) { state.protectOpen = false }
                 if (state.qrBill.dialogOpen && session != null) QrBillDialog(state)
                 if (state.todo.dialogOpen && session != null) TodoDialog(state)
