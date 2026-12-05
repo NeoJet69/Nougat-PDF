@@ -19,8 +19,11 @@ import javax.swing.JOptionPane
 /**
  * Scanner sur Windows : le scanner ou l'imprimante multifonction branche a l'ordinateur, par WIA
  * (le service de numerisation de Windows, appele par PowerShell). La fenetre de Windows permet de
- * choisir l'appareil, la couleur et la resolution. Une page a la fois ; apres chaque page, Nougat
- * demande s'il faut en scanner une autre, puis toutes les pages forment un PDF.
+ * choisir l'appareil, la couleur et la resolution.
+ *
+ * Chargeur de documents (bac ADF) : s'il y a des feuilles dedans, tout le paquet est scanne d'un
+ * coup (facture fournisseur de plusieurs pages). Sinon, une page a la fois sur la vitre ; apres
+ * chaque page, Nougat demande s'il faut en scanner une autre. Toutes les pages forment un PDF.
  */
 internal object WindowsScanner {
     val supported: Boolean = System.getProperty("os.name").orEmpty().startsWith("Windows")
@@ -46,11 +49,82 @@ internal object WindowsScanner {
         }
     }
 
+    /** Resultat du chargeur : les pages, ou rien a faire (annule, pas de chargeur, chargeur vide). */
+    private sealed interface FeederResult {
+        class Pages(val files: List<File>) : FeederResult
+        data object Cancelled : FeederResult
+        data object NoFeeder : FeederResult
+    }
+
+    /**
+     * Le chargeur (bac ADF) : choix de l'appareil, puis toutes les feuilles du bac, 300 dpi en gris.
+     * Proprietes WIA : 3086 capacites (1 = chargeur), 3088 source (1 = chargeur), 3087 etat
+     * (1 = papier pret), 3096 pages par transfert ; 6146 intention (2 = gris), 6147/6148 dpi.
+     */
+    private fun scanFeeder(dir: File): FeederResult {
+        val script = """
+            ${'$'}ErrorActionPreference = 'Stop'
+            function Get-Prop(${'$'}props, ${'$'}id) { foreach (${'$'}p in ${'$'}props) { if (${'$'}p.PropertyID -eq ${'$'}id) { return ${'$'}p.Value } }; return ${'$'}null }
+            function Set-Prop(${'$'}props, ${'$'}id, ${'$'}value) {
+                foreach (${'$'}p in ${'$'}props) { if (${'$'}p.PropertyID -eq ${'$'}id) { try { ${'$'}p.Value = ${'$'}value; return ${'$'}true } catch { return ${'$'}false } } }
+                return ${'$'}false
+            }
+            ${'$'}dialog = New-Object -ComObject WIA.CommonDialog
+            ${'$'}device = ${'$'}dialog.ShowSelectDevice(1, ${'$'}false, ${'$'}false)
+            if (${'$'}device -eq ${'$'}null) { exit 2 }
+            ${'$'}caps = Get-Prop ${'$'}device.Properties 3086
+            if (${'$'}caps -eq ${'$'}null -or -not (${'$'}caps -band 1)) { exit 4 }
+            if (-not (Set-Prop ${'$'}device.Properties 3088 1)) { exit 4 }
+            Set-Prop ${'$'}device.Properties 3096 1 | Out-Null
+            ${'$'}status = Get-Prop ${'$'}device.Properties 3087
+            if (${'$'}status -ne ${'$'}null -and -not (${'$'}status -band 1)) { exit 4 }
+            ${'$'}item = ${'$'}device.Items.Item(1)
+            Set-Prop ${'$'}item.Properties 6146 2 | Out-Null
+            Set-Prop ${'$'}item.Properties 6147 300 | Out-Null
+            Set-Prop ${'$'}item.Properties 6148 300 | Out-Null
+            ${'$'}n = 0
+            while (${'$'}n -lt 500) {
+                try {
+                    ${'$'}image = ${'$'}dialog.ShowTransfer(${'$'}item, '{B96B3CAE-0728-11D3-9D7B-0000F81EF32E}', ${'$'}false)
+                } catch {
+                    # Bac vide (WIA_ERROR_PAPER_EMPTY) : fin du paquet.
+                    if (${'$'}n -gt 0) { break } else { exit 4 }
+                }
+                if (${'$'}image -eq ${'$'}null) { break }
+                ${'$'}n++
+                ${'$'}image.SaveFile((Join-Path ${'$'}args[0] ('page{0:D3}.jpg' -f ${'$'}n)))
+                ${'$'}status = Get-Prop ${'$'}device.Properties 3087
+                if (${'$'}status -ne ${'$'}null -and -not (${'$'}status -band 1)) { break }
+            }
+            if (${'$'}n -eq 0) { exit 4 }
+            exit 0
+        """.trimIndent()
+        dir.mkdirs()
+        val process = PowerShellScript.process("scanner-feeder", script, dir.absolutePath)
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().readText()
+        return when (process.waitFor()) {
+            0 -> FeederResult.Pages(dir.listFiles { f -> f.name.endsWith(".jpg") }.orEmpty().sortedBy { it.name })
+            2 -> FeederResult.Cancelled
+            4 -> FeederResult.NoFeeder
+            else -> throw IllegalStateException(output.lines().firstOrNull { it.isNotBlank() } ?: "WIA")
+        }
+    }
+
     /** Scanne une ou plusieurs pages et renvoie un PDF (dans [tempDir]) ; null si rien n'a ete scanne. */
     suspend fun scan(tempDir: String, frame: Frame?): String? = withContext(Dispatchers.IO) {
         val pages = ArrayList<File>()
+        val feederDir = File(tempDir, "feeder-${System.nanoTime()}")
         try {
-            while (true) {
+            // D'abord le chargeur ; s'il n'y en a pas (ou qu'il est vide), la vitre, page par page.
+            val feeder = runCatching { scanFeeder(feederDir) }.getOrDefault(FeederResult.NoFeeder)
+            when (feeder) {
+                FeederResult.Cancelled -> return@withContext null
+                is FeederResult.Pages -> pages += feeder.files
+                FeederResult.NoFeeder -> Unit
+            }
+            while (feeder == FeederResult.NoFeeder) {
                 val file = File(tempDir, "scan-${System.nanoTime()}.img")
                 if (!scanPage(file)) break
                 pages += file
@@ -83,6 +157,7 @@ internal object WindowsScanner {
             out.absolutePath
         } finally {
             pages.forEach { it.delete() }
+            feederDir.deleteRecursively()
         }
     }
 }

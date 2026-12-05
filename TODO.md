@@ -85,10 +85,11 @@
 
 ## Demandé le 19 novembre
 
-- [ ] Scanner multipage (Windows) : scanner tout le chargeur de l'imprimante (bac ADF) en une fois,
+- [x] Scanner multipage (Windows) : scanner tout le chargeur de l'imprimante (bac ADF) en une fois,
       pour une facture fournisseur de plusieurs pages (QR-facture souvent sur la dernière), sans
-      relancer page par page. Piste : WIA avec le chargeur (propriété « Document Handling Select »
-      = FEEDER) et boucle tant qu'il reste des feuilles ; repli page par page si pas de chargeur.
+      relancer page par page. Fait : WIA avec le chargeur (« Document Handling Select » = FEEDER),
+      boucle tant qu'il reste des feuilles, 300 dpi en gris ; repli page par page sur la vitre si
+      pas de chargeur ou bac vide. À essayer sur la vraie imprimante de Dylan.
 - [ ] Assistant vocal de prise de notes : enregistrer une réunion ou un appel, transcrire, séparer
       qui parle (plusieurs voix), puis créer un PDF à la fin de l'enregistrement. Pistes : micro
       (permission RECORD_AUDIO sur Android, à déclarer et à mettre dans la page de confidentialité),
