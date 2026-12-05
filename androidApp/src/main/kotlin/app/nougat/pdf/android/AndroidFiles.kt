@@ -3,6 +3,7 @@ package app.nougat.pdf.android
 import android.app.Application
 import android.net.Uri
 import android.provider.OpenableColumns
+import app.nougat.pdf.viewer.PcTransferClient
 import app.nougat.pdf.viewer.PlatformFiles
 import app.nougat.pdf.viewer.SavedFile
 import kotlinx.coroutines.Dispatchers
@@ -100,12 +101,12 @@ class AndroidFiles(private val app: Application) : PlatformFiles {
 
     override suspend fun downloadFromPc(base: String): SavedFile? = withContext(Dispatchers.IO) {
         openedDir.listFiles()?.filter { it.name.startsWith("pc-") && it.lastModified() < System.currentTimeMillis() - 60_000 }?.forEach { it.delete() }
-        app.nougat.pdf.viewer.PcTransferClient.download(base, openedDir)?.let { (file, name) -> SavedFile(file.absolutePath, name, file.absolutePath) }
+        PcTransferClient.download(base, openedDir)?.let { (file, name) -> SavedFile(file.absolutePath, name, file.absolutePath) }
     }
 
     override suspend fun uploadToPc(base: String, path: String, name: String): Boolean = withContext(Dispatchers.IO) {
         val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").let { if (it.lowercase().endsWith(".pdf")) it else "$it.pdf" }
-        app.nougat.pdf.viewer.PcTransferClient.upload(base, File(path), safe)
+        PcTransferClient.upload(base, File(path), safe)
     }
 
     override suspend fun saveBytes(bytes: ByteArray, suggestedName: String, mime: String): SavedFile? {
