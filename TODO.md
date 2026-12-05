@@ -72,7 +72,7 @@
       appui long ou clic droit pour la choisir, glisser pour déplacer, coin bas droit pour la taille.
 - [x] Même chose pour les barres de censure pendant la vérification (avant « Confirmer ») : glisser
       pour déplacer, coin bas droit pour la taille, glisser sur une partie vide pour ajouter une barre.
-- [ ] Barre du bas plus claire : regrouper les outils au lieu du menu ⋮ (Censurer, Remplir un
+- [x] Barre du bas plus claire : regrouper les outils au lieu du menu ⋮ (Censurer, Remplir un
       formulaire papier…), et dans Éditer faire apparaître les outils de pages (Compresser, Numéros
       de page, Rogner, Redresser), comme Annoter montre ses outils.
 - [x] Rogner à la main (cadre à tirer à la souris ou au doigt), en plus du rognage automatique.
@@ -148,7 +148,9 @@
 
 - [x] Comparer deux versions d'un document.
 - [x] Envoyer un PDF du téléphone au PC par le Wi-Fi local (QR code, sans cloud).
-- [ ] Notes de frais : tickets scannés, montant, date et TVA vers un PDF et un tableau.
+- [x] Notes de frais (menu ⋮) : une page = un ticket ; OCR si besoin, puis commerce, date, total et
+      TVA lus sur chaque ticket ; tableau CSV (pour Excel) et PDF récapitulatif suivi des tickets.
+      Idée suivante : affiner avec l'IA choisie quand une valeur manque.
 - [ ] Traduire sur Windows sans Internet.
 - [ ] IA sur l'appareil à télécharger (pas prioritaire) : l'utilisateur choisit un modèle GGUF
       d'environ 3 Go (licence à vérifier), le télécharge et peut le désinstaller ; moteur llama.cpp

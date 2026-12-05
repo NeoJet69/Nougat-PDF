@@ -18,6 +18,7 @@ import app.nougat.pdf.engine.A4_WIDTH
 import app.nougat.pdf.engine.EditableDoc
 import app.nougat.pdf.engine.DocCompare
 import app.nougat.pdf.engine.EpubWriter
+import app.nougat.pdf.engine.ExpenseParser
 import app.nougat.pdf.engine.VoiceNotes
 import app.nougat.pdf.engine.VoiceSegment
 import app.nougat.pdf.engine.ZoneText
@@ -1056,6 +1057,61 @@ class ViewerState(
             voice.open = false
             val safe = title.map { if (it.isLetterOrDigit() || it == ' ' || it == '-') it else '_' }.joinToString("").trim().ifBlank { "Notes" }
             createNow("$safe.pdf", tr(Str.CreatingPdf)) { MarkdownLayout.render(it, MarkdownParser.parse(md)) }
+        }
+    }
+
+    // ---- Notes de frais ----------------------------------------------------------------------------
+
+    /**
+     * Note de frais : une page = un ticket. Le texte est lu (OCR d'abord si des pages sont des
+     * images), puis on enregistre le tableau CSV et on ouvre un PDF : recapitulatif puis tickets.
+     */
+    fun makeExpenseReport() {
+        if (session == null) return
+        scope.launch {
+            if ((session?.ocrPages ?: 0) > 0 && canOcr) recognizeTextAwait(null)
+            val s = session ?: return@launch
+            busyMessage = tr(Str.ExpenseWorking)
+            val expenses = try {
+                (0 until s.pageCount).map { i -> ExpenseParser.parse(i, ZoneText.joined(ZoneText.readingOrder(s.textBlocks(i)))) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                errorMessage = tr(Str.CannotOpen, s.name, e.message ?: e::class.simpleName)
+                return@launch
+            } finally {
+                busyMessage = null
+            }
+            if (expenses.none { it.totalCents != null }) {
+                errorMessage = tr(Str.ExpenseNoText)
+                return@launch
+            }
+            val today = files.today().ifBlank { files.todayIso() }
+            val title = tr(Str.ExpenseTitle)
+            val headers = listOf(
+                tr(Str.ExpenseColPage), tr(Str.ExpenseColMerchant), tr(Str.ExpenseColDate), tr(Str.ExpenseColTotal),
+                tr(Str.ExpenseColVat), tr(Str.ExpenseColRate), tr(Str.ExpenseColCurrency),
+            )
+            // Le BOM UTF-8 fait lire les accents correctement a Excel.
+            val csv = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + ExpenseParser.csv(expenses, headers).encodeToByteArray()
+            runCatching { files.saveBytes(csv, "$title $today.csv".replace('/', '-'), "text/csv") }
+            val md = ExpenseParser.markdown(
+                expenses,
+                ExpenseParser.Labels(
+                    title, tr(Str.ExpenseSubtitle, expenses.size, today), tr(Str.ExpenseColPage), tr(Str.ExpenseColMerchant),
+                    tr(Str.ExpenseColDate), tr(Str.ExpenseColTotal), tr(Str.ExpenseColVat), tr(Str.ExpenseSum), "?", tr(Str.ExpenseCheck),
+                ),
+            )
+            val source = s.path
+            val password = s.password
+            runAfterConfirm {
+                scope.launch {
+                    createNow("$title.pdf", tr(Str.CreatingPdf)) {
+                        MarkdownLayout.render(it, MarkdownParser.parse(md))
+                        runCatching { it.appendPdf(source, password) }
+                    }
+                }
+            }
         }
     }
 

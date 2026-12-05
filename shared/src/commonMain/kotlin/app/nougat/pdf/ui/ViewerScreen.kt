@@ -425,6 +425,7 @@ private fun DocumentMenu(state: ViewerState, session: DocumentSession, onOpenFil
             item(tr(Str.ExportMarkdown), NougatIcons.Markdown, state::exportMarkdown)
             item(tr(Str.ExportEpub), NougatIcons.Book, state::exportEpub)
             item(tr(Str.CompareDocuments), NougatIcons.Compare, state::compareWithAnother)
+            item(tr(Str.ExpenseReport), NougatIcons.Todo, state::makeExpenseReport)
             item(tr(Str.QrBill), NougatIcons.QrCode, state::openQrBill)
             item(tr(Str.PaperForm), NougatIcons.EditText, state::startPaperForm)
             item(tr(Str.Measure), NougatIcons.Measure, state::startMeasure)

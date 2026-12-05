@@ -111,4 +111,5 @@ enum class Str {
     AiChoose, OwnAccessAi, ApiKeyExplainOther, ApiKeyStepsOther, ApiKeyLabelOther, ModelOther, LoadModels, ModelsLoadFailed,
     TranslateWithAi, TranslateAiDesc, TranslateNeedAiKey,
     StraightenAuto, StraightenManual, StraightenAngle, StraightenHint,
+    ExpenseReport, ExpenseWorking, ExpenseTitle, ExpenseSubtitle, ExpenseColPage, ExpenseColMerchant, ExpenseColDate, ExpenseColTotal, ExpenseColVat, ExpenseColRate, ExpenseColCurrency, ExpenseSum, ExpenseCheck, ExpenseNoText,
 }
