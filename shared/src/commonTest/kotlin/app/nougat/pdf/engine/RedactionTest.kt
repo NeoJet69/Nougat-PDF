@@ -86,4 +86,12 @@ class RedactionTest {
         val page = PageText("Ab Cd", listOf(a, a, null, b, b))
         assertEquals("Ab\nCd", SensitiveData.linedText(page))
     }
+
+    @Test
+    fun scan_bars_get_a_margin_and_stay_inside_the_page() {
+        val r = SensitiveData.padForScan(NormRect(0.2f, 0.5f, 0.4f, 0.52f), 1.41f)
+        kotlin.test.assertTrue(r.top < 0.5f && r.bottom > 0.52f && r.left < 0.2f && r.right > 0.4f, r.toString())
+        val edge = SensitiveData.padForScan(NormRect(0f, 0f, 1f, 0.02f), 1.41f)
+        kotlin.test.assertTrue(edge.left == 0f && edge.top == 0f && edge.right == 1f, edge.toString())
+    }
 }

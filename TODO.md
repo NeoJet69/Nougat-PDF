@@ -63,13 +63,15 @@
       « débogage USB » (adb), trop technique pour les utilisateurs.
 - [ ] Android : bouton « Recevoir du PC » avec la caméra dans Nougat (scanner le QR code du PC) qui
       télécharge le fichier directement dans l'app, et « Envoyer au PC » du document ouvert.
-- [ ] Censurer sur les scans : le texte est bien trouvé, mais les barres ne cachent pas bien
-      (placement ou taille des barres sur l'image à revoir).
+- [x] Censurer sur les scans : les barres débordent maintenant d'un tiers de la hauteur des lettres
+      (le texte reconnu ne tombe pas pile sur l'image), et on peut les corriger à la main. À vérifier
+      sur un vrai scan.
 - [x] Sélectionner du texte en mode Lire : glisser à la souris, ou appui long puis glisser au doigt ;
       les lignes choisies sont surlignées et copiées au lâcher (ligne par ligne, pas lettre par lettre).
 - [x] Déplacer (et redimensionner) les rectangles Masquer et les annotations après les avoir posés :
       appui long ou clic droit pour la choisir, glisser pour déplacer, coin bas droit pour la taille.
-- [ ] Même chose pour les barres de censure pendant la vérification (avant « Confirmer »).
+- [x] Même chose pour les barres de censure pendant la vérification (avant « Confirmer ») : glisser
+      pour déplacer, coin bas droit pour la taille, glisser sur une partie vide pour ajouter une barre.
 - [ ] Barre du bas plus claire : regrouper les outils au lieu du menu ⋮ (Censurer, Remplir un
       formulaire papier…), et dans Éditer faire apparaître les outils de pages (Compresser, Numéros
       de page, Rogner, Redresser), comme Annoter montre ses outils.

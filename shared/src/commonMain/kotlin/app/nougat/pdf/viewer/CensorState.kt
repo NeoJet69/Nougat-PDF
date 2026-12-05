@@ -15,8 +15,11 @@ import app.nougat.pdf.engine.SensitiveKind
 import app.nougat.pdf.engine.TextSearch
 
 /** Une information trouvee, a cacher ou non (l'utilisateur decide). */
-class CensorFinding(val page: Int, val rects: List<NormRect>, val text: String, val kind: SensitiveKind) {
+class CensorFinding(val page: Int, rects: List<NormRect>, val text: String, val kind: SensitiveKind) {
     var selected by mutableStateOf(true)
+
+    /** Les barres, deplacables et redimensionnables pendant la verification. */
+    var rects by mutableStateOf(rects)
 }
 
 /**
@@ -69,6 +72,11 @@ class CensorState(
         }
     }
 
+    /** Une barre ajoutee a la main pendant la verification (ce que la recherche n'a pas trouve). */
+    fun addManualBar(page: Int, rect: NormRect) {
+        findings.add(CensorFinding(page, listOf(rect), "", SensitiveKind.Custom))
+    }
+
     // ---- Chercher ------------------------------------------------------------------------------------
 
     /**
@@ -90,6 +98,9 @@ class CensorState(
             if (!progress(page, s.pageCount)) return null
             val pageText = s.pageTextOf(page)
             if (pageText.text.isBlank()) continue
+            // Scan : le texte reconnu est pose a peu pres sur l'image ; les barres prennent de la marge.
+            val scanned = runCatching { s.textBlocks(page).any { it.scanned } }.getOrDefault(false)
+            val aspect = s.pageSizes.getOrNull(page)?.let { it.height / it.width } ?: 1.41f
             val text = SensitiveData.linedText(pageText)
             val local = SensitiveData.detect(text, kinds, wordList).toMutableList()
             // L'IA trouve surtout les noms sans « Madame » ni « Client : » devant.
@@ -124,7 +135,7 @@ class CensorState(
                 }
             }
             for (f in local.sortedBy { it.start }) {
-                val rects = SensitiveData.rects(pageText, f.start, f.end)
+                val rects = SensitiveData.rects(pageText, f.start, f.end).let { r -> if (scanned) r.map { SensitiveData.padForScan(it, aspect) } else r }
                 if (rects.isNotEmpty()) found.add(CensorFinding(page, rects, text.substring(f.start, f.end), f.kind))
             }
         }

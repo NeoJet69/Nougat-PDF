@@ -117,6 +117,17 @@ object SensitiveData {
     fun rects(page: PageText, start: Int, end: Int): List<NormRect> =
         TextSearch.mergeByLine(page.boxes.subList(start.coerceIn(0, page.boxes.size), end.coerceIn(0, page.boxes.size)))
 
+    /**
+     * Sur un scan, le texte reconnu ne tombe pas exactement sur les lettres de l'image : la barre
+     * deborde d'un tiers de la hauteur en haut et en bas, et d'autant sur les cotes. [aspect] :
+     * hauteur / largeur de la page (les fractions n'ont pas la meme echelle en x et en y).
+     */
+    fun padForScan(r: NormRect, aspect: Float): NormRect {
+        val dy = (r.bottom - r.top) * 0.35f
+        val dx = dy * aspect
+        return NormRect((r.left - dx).coerceAtLeast(0f), (r.top - dy).coerceAtLeast(0f), (r.right + dx).coerceAtMost(1f), (r.bottom + dy).coerceAtMost(1f))
+    }
+
     fun ibanValid(value: String): Boolean {
         val iban = value.filter { !it.isWhitespace() }.uppercase()
         if (iban.length !in 15..34) return false

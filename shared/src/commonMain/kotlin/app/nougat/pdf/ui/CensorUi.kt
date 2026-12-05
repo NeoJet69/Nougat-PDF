@@ -3,7 +3,10 @@ package app.nougat.pdf.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import app.nougat.pdf.engine.NormRect
+import app.nougat.pdf.viewer.CensorFinding
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -212,18 +215,82 @@ fun CensorBar(state: ViewerState, compact: Boolean, modifier: Modifier) {
 fun CensorOverlay(state: ViewerState, page: Int) {
     val censor = state.censor
     val onPage = censor.findings.filter { it.page == page }
-    if (onPage.isEmpty()) return
     val current by rememberUpdatedState(onPage)
+    // Barre en cours de dessin (glisser sur une partie vide de la page).
+    var drawing by remember(page) { mutableStateOf<Pair<Offset, Offset>?>(null) }
     Canvas(
-        Modifier.fillMaxSize().pointerInput(page) {
-            detectTapGestures { o ->
-                val x = o.x / size.width
-                val y = o.y / size.height
-                val margin = 0.006f
-                current.firstOrNull { f -> f.rects.any { r -> x >= r.left - margin && x <= r.right + margin && y >= r.top - margin && y <= r.bottom + margin } }
-                    ?.let(censor::toggle)
+        Modifier.fillMaxSize()
+            .pointerInput(page) {
+                detectTapGestures { o ->
+                    val x = o.x / size.width
+                    val y = o.y / size.height
+                    val margin = 0.006f
+                    current.firstOrNull { f -> f.rects.any { r -> x >= r.left - margin && x <= r.right + margin && y >= r.top - margin && y <= r.bottom + margin } }
+                        ?.let(censor::toggle)
+                }
             }
-        },
+            .pointerInput(page) {
+                // Glisser une barre : la deplacer ; son coin bas droit : changer sa taille ;
+                // ailleurs : dessiner une nouvelle barre.
+                var target: Pair<CensorFinding, Int>? = null
+                var resize = false
+                detectDragGestures(
+                    onDragStart = { o ->
+                        val w = size.width.toFloat()
+                        val h = size.height.toFloat()
+                        val handle = 22f
+                        target = null
+                        resize = false
+                        for (f in current.asReversed()) {
+                            val i = f.rects.indexOfFirst { r ->
+                                o.x >= r.left * w - handle / 2 && o.x <= r.right * w + handle && o.y >= r.top * h - handle / 2 && o.y <= r.bottom * h + handle
+                            }
+                            if (i >= 0) {
+                                val r = f.rects[i]
+                                target = f to i
+                                resize = o.x >= r.right * w - handle && o.y >= r.bottom * h - handle
+                                f.selected = true
+                                break
+                            }
+                        }
+                        if (target == null) drawing = o to o
+                    },
+                    onDrag = { change, delta ->
+                        change.consume()
+                        val t = target
+                        if (t == null) {
+                            drawing = drawing?.let { it.first to change.position }
+                            return@detectDragGestures
+                        }
+                        val (f, i) = t
+                        val dx = delta.x / size.width
+                        val dy = delta.y / size.height
+                        val r = f.rects[i]
+                        val moved = if (resize) {
+                            NormRect(r.left, r.top, (r.right + dx).coerceIn(r.left + 0.01f, 1f), (r.bottom + dy).coerceIn(r.top + 0.005f, 1f))
+                        } else {
+                            val cdx = dx.coerceIn(-r.left, 1f - r.right)
+                            val cdy = dy.coerceIn(-r.top, 1f - r.bottom)
+                            NormRect(r.left + cdx, r.top + cdy, r.right + cdx, r.bottom + cdy)
+                        }
+                        f.rects = f.rects.toMutableList().also { it[i] = moved }
+                    },
+                    onDragEnd = {
+                        val d = drawing
+                        drawing = null
+                        target = null
+                        if (d != null) {
+                            val (a, b) = d
+                            val rect = NormRect(
+                                (minOf(a.x, b.x) / size.width).coerceIn(0f, 1f), (minOf(a.y, b.y) / size.height).coerceIn(0f, 1f),
+                                (maxOf(a.x, b.x) / size.width).coerceIn(0f, 1f), (maxOf(a.y, b.y) / size.height).coerceIn(0f, 1f),
+                            )
+                            if (rect.right - rect.left > 0.01f && rect.bottom - rect.top > 0.005f) censor.addManualBar(page, rect)
+                        }
+                    },
+                    onDragCancel = { drawing = null; target = null },
+                )
+            },
     ) {
         for (f in onPage) for (r in f.rects) {
             val topLeft = Offset(r.left * size.width - 2f, r.top * size.height - 1f)
@@ -231,9 +298,17 @@ fun CensorOverlay(state: ViewerState, page: Int) {
             if (f.selected) {
                 drawRect(CensorRed.copy(alpha = 0.30f), topLeft, box)
                 drawRect(CensorRed, topLeft, box, style = Stroke(width = 2f))
+                // Poignee du coin bas droit : changer la taille.
+                drawCircle(CensorRed, radius = 5f, center = Offset(topLeft.x + box.width, topLeft.y + box.height))
             } else {
                 drawRect(Color.Gray, topLeft, box, style = Stroke(width = 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))))
             }
+        }
+        drawing?.let { (a, b) ->
+            val topLeft = Offset(minOf(a.x, b.x), minOf(a.y, b.y))
+            val box = Size(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.y - b.y))
+            drawRect(CensorRed.copy(alpha = 0.30f), topLeft, box)
+            drawRect(CensorRed, topLeft, box, style = Stroke(width = 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))))
         }
     }
 }
