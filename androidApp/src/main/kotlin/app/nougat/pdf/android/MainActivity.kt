@@ -54,6 +54,11 @@ class MainActivity : ComponentActivity(), ActivityHost {
         createTextCallback = null
     }
     private var createBinaryCallback: ((Uri?) -> Unit)? = null
+    private var micCallback: ((Boolean) -> Unit)? = null
+    private val micLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        micCallback?.invoke(it)
+        micCallback = null
+    }
 
     /** Un lanceur par type de fichier (le type est fixe a l'enregistrement du lanceur). */
     private val createBinaryLaunchers = listOf("application/epub+zip", "text/csv", "application/octet-stream").associateWith { mime ->
@@ -158,6 +163,11 @@ class MainActivity : ComponentActivity(), ActivityHost {
     override fun createTextDocument(suggestedName: String, onResult: (Uri?) -> Unit) {
         createTextCallback = onResult
         createTextLauncher.launch(suggestedName)
+    }
+
+    override fun requestMicrophone(onResult: (Boolean) -> Unit) {
+        micCallback = onResult
+        micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
     }
 
     override fun createBinaryDocument(suggestedName: String, mime: String, onResult: (Uri?) -> Unit) {

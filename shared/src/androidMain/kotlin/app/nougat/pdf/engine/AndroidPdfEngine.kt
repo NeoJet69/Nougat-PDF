@@ -59,6 +59,8 @@ class AndroidPdfEngine(context: Context) : PdfEngine {
 
     override val speaker: Speaker by lazy { AndroidSpeaker(appContext) }
 
+    override val transcriber: Transcriber by lazy { AndroidTranscriber(appContext) }
+
     override suspend fun deviceFindNames(text: String): List<Pair<SensitiveKind, String>>? =
         if (GeminiNano.status() == DeviceAiStatus.Available) GeminiNano.findNames(text) else null
 

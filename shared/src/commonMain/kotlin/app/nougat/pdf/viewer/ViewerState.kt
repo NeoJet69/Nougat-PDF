@@ -16,6 +16,8 @@ import app.nougat.pdf.engine.A4_HEIGHT
 import app.nougat.pdf.engine.A4_WIDTH
 import app.nougat.pdf.engine.EditableDoc
 import app.nougat.pdf.engine.EpubWriter
+import app.nougat.pdf.engine.VoiceNotes
+import app.nougat.pdf.engine.VoiceSegment
 import app.nougat.pdf.engine.ZoneText
 import app.nougat.pdf.engine.PdfProtection
 import app.nougat.pdf.engine.Watermark
@@ -874,6 +876,112 @@ class ViewerState(
         val s = session ?: return
         scope.launch {
             if (editNow(tr(Str.Stamping), s.password) { it.stampPages(stamp) }) toast = tr(Str.Stamped)
+        }
+    }
+
+    // ---- Notes vocales -----------------------------------------------------------------------------
+
+    val voice = VoiceNotesState()
+    val canVoiceNotes: Boolean get() = engine.transcriber != null
+    private var voiceTicker: kotlinx.coroutines.Job? = null
+
+    /** La langue de reconnaissance : celle de l'app (un dialecte prend sa langue). */
+    private fun speechLanguage(): String = app.nougat.pdf.i18n.I18n.lang.let { if (it.dialect) it.fallback ?: "fr" else it.code }
+
+    fun openVoiceNotes() {
+        if (voice.open) return
+        voice.reset(tr(Str.VoiceDefaultTitle, files.today().ifBlank { files.todayIso() }), (1..3).map { tr(Str.VoiceSpeaker, it) })
+        voice.open = true
+    }
+
+    fun startRecording() {
+        val t = engine.transcriber ?: return
+        scope.launch {
+            if (!files.requestMicrophone()) {
+                voice.warning = tr(Str.VoiceNoPermission)
+                return@launch
+            }
+            voice.warning = null
+            voice.recording = true
+            t.start(
+                speechLanguage(),
+                onPartial = { text -> scope.launch { voice.partial = text } },
+                onFinal = { text ->
+                    scope.launch {
+                        voice.partial = ""
+                        voice.segments.add(VoiceSegment(voice.speaker, text, voice.elapsed))
+                    }
+                },
+                onError = { code ->
+                    scope.launch {
+                        when {
+                            code == "permission" -> { voice.warning = tr(Str.VoiceNoPermission); stopRecording() }
+                            code == "no-recognizer" -> { voice.warning = tr(Str.VoiceUnavailable); stopRecording() }
+                            code.startsWith("lang:") -> voice.warning = tr(Str.VoiceOtherLanguage, code.removePrefix("lang:"))
+                            code == "lang" -> { voice.warning = tr(Str.VoiceLanguageMissing); stopRecording() }
+                            else -> { voice.warning = tr(Str.VoiceUnavailable) + "\n" + code; stopRecording() }
+                        }
+                    }
+                },
+            )
+            voiceTicker?.cancel()
+            voiceTicker = scope.launch {
+                while (voice.recording) {
+                    kotlinx.coroutines.delay(1000)
+                    if (voice.recording) voice.elapsed++
+                }
+            }
+        }
+    }
+
+    fun stopRecording() {
+        engine.transcriber?.stop()
+        voice.recording = false
+        voiceTicker?.cancel()
+        voice.partial.takeIf { it.isNotBlank() }?.let { voice.segments.add(VoiceSegment(voice.speaker, it, voice.elapsed)) }
+        voice.partial = ""
+    }
+
+    fun closeVoiceNotes() {
+        stopRecording()
+        voice.open = false
+    }
+
+    /** Fin de l'enregistrement : le compte rendu en PDF (resume par l'IA si demande et possible). */
+    fun createVoicePdf() = runAfterConfirm {
+        stopRecording()
+        val segments = voice.segments.toList()
+        if (segments.isEmpty()) {
+            voice.warning = tr(Str.VoiceNothing)
+            return@runAfterConfirm
+        }
+        val speakers = voice.speakers.toList()
+        val title = voice.title.ifBlank { tr(Str.VoiceNotes) }
+        scope.launch {
+            var summary: String? = null
+            if (voice.summarize) {
+                busyMessage = tr(Str.VoiceSummarizing)
+                val text = VoiceNotes.transcriptForAi(speakers, segments)
+                val instructions = VoiceNotes.summaryInstructions(app.nougat.pdf.i18n.I18n.lang.nativeName)
+                summary = try {
+                    engine.deviceDigest(text, instructions)
+                        ?: assistantEngine?.takeIf { apiKey.isNotBlank() }?.digest(text, instructions, AssistantSettings(apiKey, assistantModel))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    toast = tr(Str.VoiceSummaryFailed)
+                    null
+                }?.let(VoiceNotes::cleanSummary)
+                busyMessage = null
+            }
+            val md = VoiceNotes.markdown(
+                title, tr(Str.VoiceSubtitle, files.today().ifBlank { files.todayIso() }, VoiceNotes.clock(voice.elapsed)),
+                speakers, segments, summary,
+                tr(Str.VoiceParticipants), tr(Str.VoiceSummary), tr(Str.VoiceTranscript),
+            )
+            voice.open = false
+            val safe = title.map { if (it.isLetterOrDigit() || it == ' ' || it == '-') it else '_' }.joinToString("").trim().ifBlank { "Notes" }
+            createNow("$safe.pdf", tr(Str.CreatingPdf)) { MarkdownLayout.render(it, MarkdownParser.parse(md)) }
         }
     }
 

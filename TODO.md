@@ -90,10 +90,17 @@
       relancer page par page. Fait : WIA avec le chargeur (« Document Handling Select » = FEEDER),
       boucle tant qu'il reste des feuilles, 300 dpi en gris ; repli page par page sur la vitre si
       pas de chargeur ou bac vide. À essayer sur la vraie imprimante de Dylan.
-- [ ] Assistant vocal de prise de notes : enregistrer une réunion ou un appel, transcrire, séparer
-      qui parle (plusieurs voix), puis créer un PDF à la fin de l'enregistrement. Pistes : micro
-      (permission RECORD_AUDIO sur Android, à déclarer et à mettre dans la page de confidentialité),
-      transcription sur l'appareil (Whisper) ou avec Claude, séparation des voix (diarisation).
+- [x] Assistant vocal de prise de notes : « Notes vocales » (accueil et menu ⋮). Transcription en
+      direct (Android : reconnaissance vocale du téléphone, hors ligne si la langue est téléchargée ;
+      Windows : System.Speech, sans Internet), qui parle (personnes à toucher quand ça change, à
+      renommer, phrase à réattribuer d'un toucher), résumé + décisions + tâches facultatif (Gemini
+      Nano ou Claude), puis PDF. Le son n'est jamais enregistré, seulement le texte.
+- [ ] Notes vocales (suite) : séparation automatique des voix (diarisation sur l'appareil, modèle à
+      choisir) ; Whisper hors ligne pour une meilleure transcription. À essayer sur téléphone et PC.
+- [ ] Page de confidentialité (site) et formulaire « Sécurité des données » de Google Play : ajouter
+      le micro (RECORD_AUDIO), seulement pendant un enregistrement lancé par l'utilisateur, son non
+      gardé ; la reconnaissance vocale de Google peut passer par Internet si la langue n'est pas
+      téléchargée.
 - [x] Protéger le document par mot de passe : cadenas dans la barre du mode Éditer, mot de passe
       d'ouverture facultatif et droits (imprimer, copier, modifier ; mot de passe propriétaire
       aléatoire). Un document déjà limité garde ses droits quand on le modifie. Filigrane : texte,

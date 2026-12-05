@@ -3,6 +3,15 @@
 
     <!-- Seulement pour l'assistant Claude (api.anthropic.com) : le reste de l'app marche hors ligne. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Notes vocales : le micro, seulement pendant un enregistrement lance par l'utilisateur. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Android 11+ : voir le service de reconnaissance vocale du telephone. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"

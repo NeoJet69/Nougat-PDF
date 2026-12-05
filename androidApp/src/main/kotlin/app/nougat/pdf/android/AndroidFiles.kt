@@ -19,6 +19,9 @@ interface ActivityHost {
     /** Creer un fichier texte (Markdown) a l'endroit choisi. */
     fun createTextDocument(suggestedName: String, onResult: (Uri?) -> Unit)
 
+    /** Demande la permission du micro ; [onResult] recoit vrai si elle est accordee. */
+    fun requestMicrophone(onResult: (Boolean) -> Unit)
+
     /** Choisir ou creer un fichier d'un autre type ([mime] : EPUB, CSV...). */
     fun createBinaryDocument(suggestedName: String, mime: String, onResult: (Uri?) -> Unit)
 
@@ -76,6 +79,13 @@ class AndroidFiles(private val app: Application) : PlatformFiles {
             app.contentResolver.openOutputStream(uri, "w")!!.use { it.write(text.toByteArray()) }
         }
         return SavedFile(uri.toString(), displayName(uri) ?: suggestedName)
+    }
+
+    override suspend fun requestMicrophone(): Boolean {
+        val granted = app.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (granted) return true
+        val h = host ?: return false
+        return suspendCancellableCoroutine { cont -> h.requestMicrophone { cont.resume(it) } }
     }
 
     override suspend fun saveBytes(bytes: ByteArray, suggestedName: String, mime: String): SavedFile? {

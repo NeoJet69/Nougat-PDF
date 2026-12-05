@@ -56,6 +56,9 @@ interface PdfEngine {
     /** Le traducteur de l'appareil (ML Kit sur Android), ou null : la traduction passe alors par Claude. */
     val deviceTranslator: DeviceTranslator? get() = null
 
+    /** La reconnaissance vocale (notes vocales), ou null si la plateforme ne sait pas faire. */
+    val transcriber: Transcriber? get() = null
+
     /**
      * Censure : les noms de personnes et d'entreprises de [text] trouves par l'IA de l'appareil
      * (Gemini Nano), ou null si elle n'est pas disponible.

@@ -24,6 +24,8 @@ class DesktopPdfEngine : PdfEngine {
 
     override val speaker: Speaker? by lazy { if (WindowsSpeaker.supported) WindowsSpeaker() else null }
 
+    override val transcriber: Transcriber? by lazy { if (WindowsTranscriber.supported) WindowsTranscriber() else null }
+
     override suspend fun recognizeImage(width: Int, height: Int, pixels: ByteArray, dpi: Int, languages: List<String>): String? =
         withContext(Dispatchers.Default) {
             val dir = TessData.dir ?: return@withContext null
