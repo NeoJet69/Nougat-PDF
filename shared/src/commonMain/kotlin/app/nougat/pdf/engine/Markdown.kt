@@ -10,8 +10,8 @@ import kotlin.math.max
 
 // ---- PDF vers Markdown ---------------------------------------------------------------------------
 
-/** Le texte d'une page : ses lignes et la taille de la page affichee (points). */
-class PageLines(val blocks: List<TextBlock>, val width: Float, val height: Float)
+/** Le texte d'une page : ses lignes, la taille de la page affichee (points) et ses images. */
+class PageLines(val blocks: List<TextBlock>, val width: Float, val height: Float, val images: List<PageImage> = emptyList())
 
 object PdfToMarkdown {
     private val BULLET = Regex("^[•●▪◦■□➢►\\-–—*]\\s+")
@@ -37,11 +37,12 @@ object PdfToMarkdown {
         val notes = ArrayList<Footnotes.Note>()
         var lastPlain = false
         val byPage = outline.groupBy { it.page }
+        val logos = if (cleanup) Figures.repeated(pages.map { it.images }) else emptySet()
         for ((index, page) in pages.withIndex()) {
             val kept = Scripts.attach(page.blocks.filter { it !in furniture }, page.width, page.height)
             val (blocks, pageNotes) = Footnotes.extract(kept, body, page.width, notes.size + 1)
             notes.addAll(pageNotes)
-            val found = page(PageLines(blocks, page.width, page.height), body)
+            val found = page(PageLines(blocks, page.width, page.height, page.images.filter { it.name !in logos }), body)
             val pageParts = if (outline.isEmpty()) found else withOutline(found, byPage[index].orEmpty())
             pageParts.forEachIndexed { k, part ->
                 val prev = parts.lastOrNull()
@@ -125,9 +126,14 @@ object PdfToMarkdown {
      */
     private fun page(page: PageLines, body: Float): List<Part> {
         val out = ArrayList<Part>()
-        for (region in ReadingOrder.regions(page.blocks, page.width, page.height)) {
-            val inRegion = region.toHashSet()
-            region(PageLines(page.blocks.filter { it in inRegion }, page.width, page.height), body).forEachIndexed { k, part ->
+        val figures = Figures.of(page.images, page.blocks, page.width, page.height)
+        val taken = figures.flatMap { it.taken }.toHashSet()
+        val text = page.blocks.filter { it !in taken }
+        for (region in ReadingOrder.regions(text, figures.map { it.image.rect }, page.width, page.height)) {
+            val inRegion = region.blocks.toHashSet()
+            val parts = region(PageLines(text.filter { it in inRegion }, page.width, page.height), body) +
+                region.images.map { k -> Part(figures[k].image.rect.top, Figures.markdown(figures[k]), false) }
+            parts.sortedBy { it.top }.forEachIndexed { k, part ->
                 val prev = out.lastOrNull()
                 if (k == 0 && prev != null && prev.plain && part.plain && continuesAcrossPages(prev.text, part.text)) {
                     out[out.size - 1] = Part(prev.top, joinAcrossPages(prev.text, part.text), true)
@@ -205,6 +211,8 @@ sealed interface MdBlock {
     class Quote(val spans: List<MdSpan>) : MdBlock
     class Code(val lines: List<String>) : MdBlock
     class Table(val rows: List<List<List<MdSpan>>>) : MdBlock
+    /** Image seule sur sa ligne : « ![texte](images/x.jpg) », suivie de sa legende en italique. */
+    class Image(val src: String, val alt: String, val caption: List<MdSpan>) : MdBlock
     /** Note de bas de page : « [^label]: texte ». */
     class Footnote(val label: String, val spans: List<MdSpan>) : MdBlock
     data object Rule : MdBlock
@@ -216,6 +224,7 @@ object MarkdownParser {
     private val NUMBERED = Regex("^(\\s*)(\\d+)[.)]\\s+(.*)$")
     private val RULE = Regex("^\\s*([-*_])(\\s*\\1){2,}\\s*$")
     private val FOOTNOTE = Regex("^\\[\\^([^\\]\\s]{1,20})]:\\s*(.*)$")
+    private val IMAGE = Regex("^\\s*!\\[([^\\]]*)]\\(([^)\\s]+)\\)\\s*$")
     private val TABLE_SEPARATOR = Regex("^\\s*\\|?\\s*:?-{2,}:?\\s*(\\|\\s*:?-{2,}:?\\s*)*\\|?\\s*$")
 
     fun parse(text: String): List<MdBlock> {
@@ -242,6 +251,19 @@ object MarkdownParser {
                 }
                 line.isBlank() -> flush()
                 RULE.matches(line) -> { flush(); blocks.add(MdBlock.Rule) }
+                IMAGE.matches(line) -> {
+                    flush()
+                    val m = IMAGE.find(line)!!
+                    val next = lines.getOrNull(i + 1)?.trim().orEmpty()
+                    // La legende : la ligne suivante en italique (*...*).
+                    val caption = if (next.length > 2 && next.startsWith("*") && next.endsWith("*") && !next.startsWith("**")) {
+                        i++
+                        inline(next.substring(1, next.length - 1))
+                    } else {
+                        emptyList()
+                    }
+                    blocks.add(MdBlock.Image(m.groupValues[2], m.groupValues[1], caption))
+                }
                 FOOTNOTE.matches(line) -> {
                     flush()
                     val m = FOOTNOTE.find(line)!!
@@ -457,6 +479,9 @@ object MarkdownLayout {
                     writeLines(block.spans.map { MdSpan(it.text, if (it.font == FontKind.Mono) FontKind.Mono else FontKind.Bold) }, size, 0f, INK, gapAfter = size * 0.4f)
                 }
                 is MdBlock.Paragraph -> writeLines(block.spans, BODY, 0f, INK)
+                is MdBlock.Image -> if (block.caption.isNotEmpty()) {
+                    writeLines(block.caption.map { MdSpan(it.text, FontKind.Italic) }, 10f, 0f, MUTED)
+                }
                 is MdBlock.Footnote -> writeLines(block.spans, 9f, 18f, MUTED, block.label + ".", gapAfter = 3f)
                 is MdBlock.ListItem -> writeLines(block.spans, BODY, 18f + block.depth * 16f, INK, block.marker, gapAfter = 3f)
                 is MdBlock.Quote -> {

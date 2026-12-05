@@ -47,13 +47,13 @@ object EpubWriter {
             zip.add("OEBPS/cover.xhtml", page(title, lang, "  <div class=\"cover\"><img src=\"images/cover.jpg\" alt=\"${xml(title)}\"/></div>").encodeToByteArray())
         }
         images.entries.sortedBy { it.key }.forEachIndexed { k, (name, bytes) ->
-            val safe = name.removePrefix("images/").filter { it.isLetterOrDigit() || it in "-_." }
+            val safe = imageFile(name)
             zip.add("OEBPS/images/$safe", bytes)
             manifest.append("    <item id=\"img${k + 1}\" href=\"images/$safe\" media-type=\"image/jpeg\"/>\n")
         }
         chapters.forEachIndexed { i, ch ->
             val file = "chap${i + 1}.xhtml"
-            zip.add("OEBPS/$file", page(ch.title, lang, html(ch.blocks)).encodeToByteArray())
+            zip.add("OEBPS/$file", page(ch.title, lang, html(ch.blocks, images.keys.map(::imageFile).toSet())).encodeToByteArray())
             manifest.append("    <item id=\"c${i + 1}\" href=\"$file\" media-type=\"application/xhtml+xml\"/>\n")
             spine.append("    <itemref idref=\"c${i + 1}\"/>\n")
             nav.append("      <li><a href=\"$file\">${xml(ch.title)}</a></li>\n")
@@ -127,7 +127,11 @@ $spine  </spine>
         }.filter { it.blocks.isNotEmpty() || chapters.size == 1 }
     }
 
-    internal fun html(blocks: List<MdBlock>): String {
+    /** « images/page3-1.jpg » -> « page3-1.jpg », sans caractere genant. */
+    private fun imageFile(name: String) = name.substringAfterLast('/').filter { it.isLetterOrDigit() || it in "-_." }.ifEmpty { "image.jpg" }
+
+    /** [images] : les fichiers d'images presents dans le livre ; une image absente ne garde que sa legende. */
+    internal fun html(blocks: List<MdBlock>, images: Set<String> = emptySet()): String {
         val out = StringBuilder()
         var list: String? = null
         fun closeList() {
@@ -148,6 +152,15 @@ $spine  </spine>
                 is MdBlock.Quote -> out.append("  <blockquote><p>").append(spans(b.spans)).append("</p></blockquote>\n")
                 is MdBlock.Code -> out.append("  <pre><code>").append(xml(b.lines.joinToString("\n"))).append("</code></pre>\n")
                 is MdBlock.Rule -> out.append("  <hr/>\n")
+                is MdBlock.Image -> {
+                    val file = imageFile(b.src)
+                    val caption = if (b.caption.isNotEmpty()) "<figcaption>" + spans(b.caption) + "</figcaption>" else ""
+                    if (file in images) {
+                        out.append("  <figure><img src=\"images/").append(xml(file)).append("\" alt=\"").append(xml(b.alt)).append("\"/>").append(caption).append("</figure>\n")
+                    } else if (caption.isNotEmpty()) {
+                        out.append("  <p class=\"caption\">").append(spans(b.caption)).append("</p>\n")
+                    }
+                }
                 is MdBlock.Footnote -> out.append("  <aside epub:type=\"footnote\" id=\"fn-").append(xml(b.label)).append("\"><p><strong>")
                     .append(xml(b.label)).append(".</strong> ").append(spans(b.spans)).append("</p></aside>\n")
                 is MdBlock.Table -> {
@@ -214,7 +227,7 @@ blockquote { margin-left: 1.5em; font-style: italic; }
 .cover img { max-width: 100%; max-height: 100vh; }
 figure { margin: 1em 0; text-align: center; }
 figure img { max-width: 100%; }
-figcaption { font-size: 0.9em; font-style: italic; }
+figcaption, p.caption { font-size: 0.9em; font-style: italic; text-align: center; }
 aside { font-size: 0.85em; border-top: 1px solid #ccc; margin-top: 1em; padding-top: 0.3em; }
 a[epub|type~="noteref"] { text-decoration: none; }
 """

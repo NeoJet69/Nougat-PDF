@@ -1832,21 +1832,42 @@ class ViewerState(
 
     // ---- Markdown ---------------------------------------------------------------------------------
 
-    /** Le texte du document en Markdown, titres repris des signets du PDF s'il en a. */
-    private suspend fun documentMarkdown(s: DocumentSession): String = PdfToMarkdown.convert(
-        (0 until s.pageCount).map { i ->
+    /**
+     * Le texte du document en Markdown (titres repris des signets du PDF s'il en a) et les images
+     * qu'il cite (« images/page3-1.jpg » -> JPEG).
+     */
+    private suspend fun documentMarkdown(s: DocumentSession): Pair<String, Map<String, ByteArray>> {
+        val pages = (0 until s.pageCount).map { i ->
             val size = s.pageSizes.getOrNull(i) ?: PageSize(A4_WIDTH, A4_HEIGHT)
-            PageLines(s.textBlocks(i), size.width, size.height)
-        },
-        outline = s.document.outline(),
-    )
+            val images = s.document.imageRects(i).filter(app.nougat.pdf.engine.Figures::worthKeeping)
+                .distinctBy { r -> listOf(r.left, r.top, r.right, r.bottom).map { (it * 200).toInt() } }
+                .take(20)
+                .mapIndexed { k, r -> app.nougat.pdf.engine.PageImage(r, "images/page${i + 1}-${k + 1}.jpg") }
+            PageLines(s.textBlocks(i), size.width, size.height, images)
+        }
+        var markdown = PdfToMarkdown.convert(pages, outline = s.document.outline())
+        val files = LinkedHashMap<String, ByteArray>()
+        pages.forEachIndexed { i, p ->
+            for (img in p.images) {
+                if (!markdown.contains("](${img.name})")) continue
+                val jpeg = if (files.size < 400) s.document.renderZoneJpeg(i, img.rect, 150) else null
+                if (jpeg != null) {
+                    files[img.name] = jpeg
+                } else {
+                    // Image impossible a dessiner : seule sa legende reste.
+                    markdown = markdown.replace(Regex("!\\[[^\\]]*]\\(" + Regex.escape(img.name) + "\\)\n?"), "")
+                }
+            }
+        }
+        return markdown to files
+    }
 
     /** Enregistre le texte du document en Markdown (titres, listes, tableaux) a l'endroit choisi. */
     fun exportMarkdown() {
         val s = session ?: return
         scope.launch {
             busyMessage = tr(Str.ExportingMarkdown)
-            val markdown = try {
+            val (markdown, images) = try {
                 documentMarkdown(s)
             } catch (e: CancellationException) {
                 throw e
@@ -1861,7 +1882,16 @@ class ViewerState(
                 return@launch
             }
             val saved = try {
-                files.saveText(markdown, s.name.substringBeforeLast('.') + ".md")
+                val base = s.name.substringBeforeLast('.')
+                if (images.isEmpty()) {
+                    files.saveText(markdown, "$base.md")
+                } else {
+                    // Avec des images : une archive ZIP (le texte et son dossier images/).
+                    val zip = app.nougat.pdf.engine.StoredZip()
+                    zip.add("$base.md", markdown.encodeToByteArray())
+                    images.forEach { (name, bytes) -> zip.add(name, bytes) }
+                    files.saveBytes(zip.bytes(), "$base.zip", "application/zip")
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -1882,7 +1912,7 @@ class ViewerState(
             busyMessage = tr(Str.ExportingEpub)
             val title = s.name.substringBeforeLast('.')
             val bytes = try {
-                val markdown = documentMarkdown(s)
+                val (markdown, images) = documentMarkdown(s)
                 val info = s.document.info()
                 // La premiere page sert de couverture.
                 val cover = runCatching { s.document.renderPageJpeg(0, 1000) }.getOrNull()
@@ -1891,7 +1921,7 @@ class ViewerState(
                 } else {
                     EpubWriter.build(
                         markdown, info.title ?: title, app.nougat.pdf.i18n.I18n.lang.code, title.hashCode().toUInt().toString(16),
-                        author = info.author, cover = cover,
+                        author = info.author, cover = cover, images = images,
                     )
                 }
             } catch (e: CancellationException) {
