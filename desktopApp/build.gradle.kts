@@ -30,9 +30,14 @@ tasks.configureEach {
 compose.desktop {
     application {
         mainClass = "app.nougat.pdf.desktop.MainKt"
+        // Java 21 pour lancer l'app et l'installer avec elle, meme si Gradle tourne sur un autre Java
+        // (sur un Mac avec Java 17, « run » echouait : classes compilees pour Java 21).
+        javaHome = javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) }
+            .get().metadata.installationPath.asFile.absolutePath
 
         nativeDistributions {
-            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
+            // Chaque format se fabrique sur son systeme : msi et exe sur Windows, dmg sur Mac.
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg)
             packageName = "Nougat PDF"
             // Version croissante a chaque compilation GitHub : l'installateur remplace l'ancienne version.
             packageVersion = "1.0." + providers.gradleProperty("nougat.versionCode").get()
@@ -56,6 +61,18 @@ compose.desktop {
                     extension = "pdf",
                     description = "Document PDF",
                     iconFile = project.file("icons/nougat.ico"),
+                )
+            }
+            macOS {
+                bundleID = "app.nougat.pdf"
+                dockName = "Nougat PDF"
+                appCategory = "public.app-category.productivity"
+                iconFile.set(project.file("icons/nougat.icns"))
+                fileAssociation(
+                    mimeType = "application/pdf",
+                    extension = "pdf",
+                    description = "Document PDF",
+                    iconFile = project.file("icons/nougat.icns"),
                 )
             }
             linux {

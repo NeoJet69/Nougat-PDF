@@ -126,6 +126,35 @@ jobs:
             desktopApp/build/compose/binaries/main/msi/*.msi
             desktopApp/build/compose/binaries/main/exe/*.exe
 
+  macos:
+    name: Application Mac (${{ matrix.puce }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            puce: Apple Silicon
+            nom: apple-silicon
+          - runner: macos-15-intel
+            puce: Intel
+            nom: intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      # Image disque non signee : en attendant un compte Apple Developer, le Mac avertit a
+      # l'ouverture (Reglages Systeme, Confidentialite et securite, « Ouvrir quand meme »).
+      - name: Image disque .dmg
+        run: ./gradlew -Pnougat.desktopOnly=true :desktopApp:packageDmg --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nougat-pdf-mac-${{ matrix.nom }}
+          path: desktopApp/build/compose/binaries/main/dmg/*.dmg
+
   release:
     name: Release
     if: github.event_name == 'workflow_dispatch' && inputs.release

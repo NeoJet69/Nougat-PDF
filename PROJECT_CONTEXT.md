@@ -90,11 +90,12 @@ shared/                     le cœur commun (bibliothèque Kotlin Multiplatform)
     legal/                  écran Licences (composants tiers et textes de licence)
   src/jvmShared/            code commun JVM (ordinateur + Android) : client Claude, cœur de l'OCR,
                             réécriture des scans, ordre bidi, nettoyage d'images
-  src/desktopMain/          implémentation PDFBox (Windows)
+  src/desktopMain/          implémentation PDFBox (Windows, Mac)
   src/androidMain/          implémentation Android (PdfRenderer, PdfBox-Android, ML Kit)
   src/commonTest/           tests sans plateforme
   src/desktopTest/          tests sur ordinateur (PDF réels, OCR, captures d'écran)
-desktopApp/                 application Windows (Main.kt : fenêtre, raccourcis clavier)
+desktopApp/                 application Windows et Mac (Main.kt : fenêtre, raccourcis clavier ;
+                            MacEvents.kt : Finder, Cmd + Q)
 androidApp/                 application Android (MainActivity, fichiers, scanner)
 captures/                   captures d'écran générées par les tests (CaptureTest)
 .github/workflows/build.yml compilation, tests, captures, release
@@ -122,7 +123,9 @@ ce qui permet « Annuler ».
   `I18nTest` vérifie que les 24 langues ont tous les textes. `CaptureTest` produit les captures.
 - APK : `./gradlew :androidApp:assembleRelease` ; AAB Google Play :
   `./gradlew :androidApp:bundleRelease` ; installateur Windows :
-  `./gradlew -Pnougat.desktopOnly=true :desktopApp:packageMsi :desktopApp:packageExe`.
+  `./gradlew -Pnougat.desktopOnly=true :desktopApp:packageMsi :desktopApp:packageExe`. Image disque
+  Mac (sur un Mac) : `./gradlew -Pnougat.desktopOnly=true :desktopApp:packageDmg` (non signée pour
+  l'instant). Les bibliothèques natives de Tesseract sont celles de la machine qui construit.
 - **GitHub Actions** (`build.yml`) à chaque poussée : APK, tests, captures (recopiées dans
   `captures/` sur les branches), installateur Windows, et l'AAB si la clé d'envoi est présente.
   Une **release** se lance à la main (« Run workflow », case `release`) ; version `1.0.<numéro de

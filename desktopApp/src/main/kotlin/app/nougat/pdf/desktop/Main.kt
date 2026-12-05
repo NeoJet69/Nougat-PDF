@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
@@ -38,50 +39,57 @@ import javax.swing.SwingUtilities
 import app.nougat.pdf.i18n.Str
 import app.nougat.pdf.i18n.tr
 
-fun main(args: Array<String>) = application {
-    val scope = rememberCoroutineScope()
-    // La fenetre, pour y rattacher les boites de dialogue.
-    var frame by remember { mutableStateOf<Frame?>(null) }
-    val files = remember { DesktopFiles { frame } }
-    val state = remember { ViewerState(DesktopPdfEngine(), scope, files, MultiAssistantEngine()) }
-    val pickAndOpen = { files.chooseFile(tr(Str.OpenPdf), FileDialog.LOAD, "*.pdf")?.let(state::openFile); Unit }
-
-    // Double-clic sur un PDF dans l'Explorateur Windows : le fichier arrive ici.
-    LaunchedEffect(Unit) {
-        args.firstOrNull()?.let { File(it) }?.takeIf { it.isFile }?.let { state.openFile(it) }
-    }
-
-    Window(
-        onCloseRequest = {
+fun main(args: Array<String>) {
+    MacEvents.install()
+    application {
+        val scope = rememberCoroutineScope()
+        // La fenetre, pour y rattacher les boites de dialogue.
+        var frame by remember { mutableStateOf<Frame?>(null) }
+        val files = remember { DesktopFiles { frame } }
+        val state = remember { ViewerState(DesktopPdfEngine(), scope, files, MultiAssistantEngine()) }
+        val pickAndOpen = { files.chooseFile(tr(Str.OpenPdf), FileDialog.LOAD, "*.pdf")?.let(state::openFile); Unit }
+        val closeApp = {
             state.runAfterConfirm {
                 state.closeTransfer()
                 exitApplication()
             }
-        },
-        title = state.session?.let { (if (state.modified) "• " else "") + "${it.name} – Nougat PDF" } ?: "Nougat PDF",
-        icon = rememberVectorPainter(NougatIcons.NougatLogo),
-        // Fenetre agrandie : rien ne passe sous la barre des taches de Windows.
-        state = rememberWindowState(placement = WindowPlacement.Maximized, width = 1180.dp, height = 840.dp),
-        onPreviewKeyEvent = { handleShortcut(it, state) { state.runAfterConfirm(pickAndOpen) } },
-    ) {
-        LaunchedEffect(window) {
-            frame = window
-            installDropTarget(window, state)
         }
-        NougatApp(
-            state = state,
-            platform = PlatformInfo(isDesktop = true, version = System.getProperty("jpackage.app-version")),
-            onOpenFile = pickAndOpen,
-            onOpenRecent = { recent ->
-                val file = File(recent.ref)
-                if (file.isFile) {
-                    state.runAfterConfirm { state.openFile(file) }
-                } else {
-                    state.forgetRecent(recent.ref)
-                    state.showError(tr(Str.RecentNotFound, recent.name))
-                }
-            },
-        )
+
+        // Double-clic sur un PDF dans l'Explorateur Windows : le fichier arrive ici.
+        LaunchedEffect(Unit) {
+            args.firstOrNull()?.let { File(it) }?.takeIf { it.isFile }?.let { state.openFile(it) }
+        }
+        // Mac : PDF ouvert depuis le Finder, et Cmd + Q (menu de l'app), qui demande d'enregistrer.
+        LaunchedEffect(Unit) { for (file in MacEvents.openedFiles) state.runAfterConfirm { state.openFile(file) } }
+        LaunchedEffect(Unit) { for (request in MacEvents.quitRequests) closeApp() }
+
+        Window(
+            onCloseRequest = closeApp,
+            title = state.session?.let { (if (state.modified) "• " else "") + "${it.name} – Nougat PDF" } ?: "Nougat PDF",
+            icon = rememberVectorPainter(NougatIcons.NougatLogo),
+            // Fenetre agrandie : rien ne passe sous la barre des taches de Windows.
+            state = rememberWindowState(placement = WindowPlacement.Maximized, width = 1180.dp, height = 840.dp),
+            onPreviewKeyEvent = { handleShortcut(it, state) { state.runAfterConfirm(pickAndOpen) } },
+        ) {
+            LaunchedEffect(window) {
+                frame = window
+                installDropTarget(window, state)
+            }
+            NougatApp(
+                state = state,
+                platform = PlatformInfo(isDesktop = true, version = System.getProperty("jpackage.app-version")),
+                onOpenFile = pickAndOpen,
+                onOpenRecent = { recent ->
+                    val file = File(recent.ref)
+                    if (file.isFile) {
+                        state.runAfterConfirm { state.openFile(file) }
+                    } else {
+                        state.forgetRecent(recent.ref)
+                        state.showError(tr(Str.RecentNotFound, recent.name))
+                    }
+                },
+            )
+        }
     }
 }
 
@@ -91,7 +99,8 @@ private fun ViewerState.openFile(file: File) = open(file.absolutePath, file.name
 private fun handleShortcut(event: KeyEvent, state: ViewerState, openDialog: () -> Unit): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
     val session = state.session
-    if (event.isCtrlPressed) {
+    // Ctrl sur Windows, Cmd sur Mac.
+    if (if (isMac) event.isMetaPressed else event.isCtrlPressed) {
         if (event.key == Key.O) {
             openDialog(); return true
         }

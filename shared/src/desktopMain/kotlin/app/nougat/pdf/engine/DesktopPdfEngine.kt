@@ -22,7 +22,13 @@ class DesktopPdfEngine : PdfEngine {
 
     override val ocrLanguages: List<String> by lazy { TessData.languages() }
 
-    override val speaker: Speaker? by lazy { if (WindowsSpeaker.supported) WindowsSpeaker() else null }
+    override val speaker: Speaker? by lazy {
+        when {
+            WindowsSpeaker.supported -> WindowsSpeaker()
+            MacSpeaker.supported -> MacSpeaker()
+            else -> null
+        }
+    }
 
     override val transcriber: Transcriber? by lazy { if (WindowsTranscriber.supported) WindowsTranscriber() else null }
 

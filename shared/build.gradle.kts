@@ -9,6 +9,20 @@ plugins {
 
 val desktopOnly = providers.gradleProperty("nougat.desktopOnly").orNull == "true"
 
+/**
+ * Plateforme de la machine qui construit (« windows-x86_64 », « macosx-arm64 »...) : un installateur
+ * (msi, dmg) se fabrique toujours sur le systeme vise, avec le Tesseract natif de ce systeme.
+ */
+val hostPlatform: String = run {
+    val os = System.getProperty("os.name").lowercase()
+    val arm = System.getProperty("os.arch").lowercase() in setOf("aarch64", "arm64")
+    when {
+        os.startsWith("windows") -> "windows-x86_64"
+        os.startsWith("mac") -> if (arm) "macosx-arm64" else "macosx-x86_64"
+        else -> if (arm) "linux-arm64" else "linux-x86_64"
+    }
+}
+
 /** Bibliotheques natives de Tesseract pour une plateforme (« windows-x86_64 », « linux-x86_64 »). */
 fun natives(platform: String) = listOf(
     "org.bytedeco:tesseract:${libs.versions.tesseract.get()}:$platform",
@@ -37,8 +51,8 @@ kotlin {
         getByName("desktopTest").dependencies {
             // Bibliotheque graphique native de Compose, pour rendre des pages pendant les tests.
             implementation(compose.desktop.currentOs)
-            // Tesseract pour Linux : les tests tournent sur Linux.
-            for (n in natives("linux-x86_64")) runtimeOnly(n)
+            // Tesseract de la machine qui lance les tests (Linux sur GitHub, Mac en local).
+            for (n in natives(hostPlatform)) runtimeOnly(n)
         }
         getByName("desktopMain") {
             // Code commun a l'ordinateur et a Android (Java/JVM) : l'assistant Claude.
@@ -48,11 +62,11 @@ kotlin {
                 implementation(libs.zxing.core)
                 implementation(libs.kotlinx.coroutines.swing)
                 implementation(libs.anthropic.java)
-                // OCR : Tesseract 5 (bibliotheque native) ; celle de Windows pour l'app.
+                // OCR : Tesseract 5 (bibliotheque native) ; celle du systeme qui construit l'app.
                 implementation(libs.tesseract)
                 implementation(libs.leptonica)
                 implementation(libs.javacpp)
-                for (n in natives("windows-x86_64")) runtimeOnly(n)
+                for (n in natives(hostPlatform)) runtimeOnly(n)
             }
         }
     }

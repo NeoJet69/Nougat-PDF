@@ -20,6 +20,21 @@
 - [x] Fiche du Store : icône 512 × 512, image 1024 × 500, captures (dossier `captures/`),
       description, lien vers la page de confidentialité.
 
+## Mac
+
+- [x] L'app ordinateur se lance sur Mac (Apple Silicon) ; Java 21 est imposé pour la lancer et
+      pour l'installateur, même si Gradle tourne sur un autre Java.
+- [x] Raccourcis avec Cmd, PDF ouvert depuis le Finder (double-clic, « Ouvrir avec »), Cmd + Q
+      qui demande d'enregistrer, zoom avec Cmd + molette.
+- [x] OCR : Tesseract natif du Mac (Apple Silicon et Intel), choisi selon la machine qui construit.
+- [x] Lecture à voix haute avec les voix du Mac (commande `say`).
+- [x] Image disque `.dmg` non signée dans la CI (Apple Silicon et Intel).
+- [ ] Signature et notarisation Apple (compte Apple Developer, 99 $ par an) : décision de Dylan.
+- [ ] Scanner (Transfert d'images) et dictée : désactivés sur Mac pour l'instant.
+- [ ] Les deux textes qui disent « Ctrl » (et « Suppr ») : afficher « Cmd » (et « Effacer ») sur Mac.
+- [ ] Barre de menus du Mac (Fichier, Édition…), facultatif.
+- [ ] Joindre le `.dmg` aux releases (sur le « go » de Dylan).
+
 ## Prochaines fonctions (choisies)
 
 - [x] QR-facture suisse : la lire (montant, IBAN, référence, copier pour l'e-banking) et en
