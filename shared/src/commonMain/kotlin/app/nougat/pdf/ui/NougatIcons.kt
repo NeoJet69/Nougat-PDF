@@ -204,6 +204,11 @@ object NougatIcons {
         )
     }
 
+    /** Neuf carres : tous les outils. */
+    val Tools by lazy {
+        svgIcon("Tools", "M4,8h4V4H4v4zM10,20h4v-4h-4v4zM4,20h4v-4H4v4zM4,14h4v-4H4v4zM10,14h4v-4h-4v4zM16,4v4h4V4h-4zM10,8h4V4h-4v4zM16,14h4v-4h-4v4zM16,20h4v-4h-4v4z")
+    }
+
     /** Deux pages cote a cote : comparer deux versions. */
     val Compare by lazy {
         svgIcon("Compare", "M10,3H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h5v2h2V1h-2v2zM10,18H5l5,-6v6zM19,3h-5v2h5v13l-5,-6v9h5c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2z")

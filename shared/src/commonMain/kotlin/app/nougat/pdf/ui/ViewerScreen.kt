@@ -386,6 +386,7 @@ private fun DocumentIsland(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        IslandButton(NougatIcons.Tools, tr(Str.ToolsTitle), onClick = { state.toolsOpen = true })
         DocumentMenu(state, session, onOpenFile, onProtect)
     }
 }
@@ -408,31 +409,8 @@ private fun DocumentMenu(state: ViewerState, session: DocumentSession, onOpenFil
             item(tr(Str.SaveAs), NougatIcons.Save, state::saveAs)
             if (state.files.canShare) item(tr(Str.Share), Icons.Filled.Share, state::share)
             if (state.files.canPrint) item(tr(Str.Print), NougatIcons.Print, state::print)
-            HorizontalDivider()
-            item(tr(Str.OrganizePages), NougatIcons.Pages) { state.pagesOpen = true }
-            item(tr(Str.AppendPdf), Icons.Filled.Add, state::appendPdf)
-            item(tr(Str.AppendImages), NougatIcons.Image, state::appendImages)
             if (state.canTransfer) item(tr(Str.Transfer), NougatIcons.Phone, state::openTransfer)
             if (state.canReachPc) item(tr(Str.PcSend), NougatIcons.Upload, state::sendToPc)
-            if (state.canScan) item(tr(Str.ScanAppend), NougatIcons.Camera, state::appendScan)
-            if (state.canOcr) item(tr(Str.RecognizeText), NougatIcons.Scan) { state.ocrDialog = true }
-            if (state.canOcr) item(tr(Str.ZoneOcr), NougatIcons.Scan, state::startZoneOcr)
-            item(tr(Str.TranslateTitle), NougatIcons.Translate) { state.translation.dialogOpen = true }
-            item(tr(Str.Todo), NougatIcons.Todo, state::startTodo)
-            if (state.canReadAloud) item(tr(Str.ReadAloud), NougatIcons.Speaker, state::startReadAloud)
-            if (state.canVoiceNotes) item(tr(Str.VoiceNotes), NougatIcons.Mic, state::openVoiceNotes)
-            item(tr(Str.Stamp), NougatIcons.Numbers) { state.stampOpen = true }
-            item(tr(Str.Compress), NougatIcons.Compress) { state.compressOpen = true }
-            item(tr(Str.ExportMarkdown), NougatIcons.Markdown, state::exportMarkdown)
-            item(tr(Str.ExportEpub), NougatIcons.Book, state::exportEpub)
-            item(tr(Str.CompareDocuments), NougatIcons.Compare, state::compareWithAnother)
-            item(tr(Str.ExpenseReport), NougatIcons.Todo, state::makeExpenseReport)
-            item(tr(Str.QrBill), NougatIcons.QrCode, state::openQrBill)
-            item(tr(Str.PaperForm), NougatIcons.EditText, state::startPaperForm)
-            item(tr(Str.Measure), NougatIcons.Measure, state::startMeasure)
-            item(tr(Str.Censor), NougatIcons.Censor) { state.censor.dialogOpen = true }
-            item(tr(Str.Finalize), NougatIcons.Shield) { state.finalizeOpen = true }
-            item(tr(Str.Watermark), NougatIcons.Watermark) { state.watermarkOpen = true }
             if (session.password == null) {
                 item(tr(Str.ProtectWithPassword), Icons.Filled.Lock, onProtect)
             } else {

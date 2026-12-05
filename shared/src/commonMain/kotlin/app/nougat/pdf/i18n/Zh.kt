@@ -757,4 +757,10 @@ PcSent = 已发送：文件在电脑的“下载”文件夹中。
 PcNoDocument = 电脑上的 Nougat 没有打开任何文档。请打开一个后重试。
 PcUnreachable = 电脑没有响应。请确认“与手机交换”窗口已打开、两台设备连接同一 Wi-Fi，并检查电脑防火墙。
 PcLinkWrong = 此二维码并非来自本地网络中电脑上的 Nougat。
+ToolsTitle = 工具
+ToolsPages = 页面
+ToolsText = 文本和 AI
+ToolsConvert = 转换和比较
+ToolsFill = 填写和测量
+ToolsSecurity = 保密
 """

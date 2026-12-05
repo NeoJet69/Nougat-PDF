@@ -77,6 +77,7 @@ class CaptureTest {
             )
         }
         shot("6-pages", 1440, 900, 1f, desktop, withDocument = true) { it.pagesOpen = true; it.pageSelection = setOf(1) }
+        shot("6b-outils", 412, 892, 2f, phone, withDocument = true) { it.toolsOpen = true }
         shot("7-telephone-accueil", 412, 892, 2f, phone)
         shot("8-telephone-lecture", 412, 892, 2f, phone, withDocument = true)
         shot("9-telephone-annoter-sombre", 412, 892, 2f, phone, dark = true, withDocument = true) { it.annotateDemo() }

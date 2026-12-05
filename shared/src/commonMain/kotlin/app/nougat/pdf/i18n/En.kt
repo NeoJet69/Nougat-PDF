@@ -757,4 +757,10 @@ PcSent = Sent: the file is in the Downloads folder of the PC.
 PcNoDocument = No document is open in Nougat on the PC. Open one, then try again.
 PcUnreachable = The PC does not answer. Check that the "Exchange with the phone" window is open, that both devices are on the same Wi-Fi, and the PC firewall.
 PcLinkWrong = This QR code does not come from Nougat on a computer of the local network.
+ToolsTitle = Tools
+ToolsPages = Pages
+ToolsText = Text and AI
+ToolsConvert = Convert and compare
+ToolsFill = Fill in and measure
+ToolsSecurity = Privacy
 """

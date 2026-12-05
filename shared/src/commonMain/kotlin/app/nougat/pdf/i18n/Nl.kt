@@ -757,4 +757,10 @@ PcSent = Verstuurd: het bestand staat in de map Downloads van de pc.
 PcNoDocument = Er is geen document open in Nougat op de pc. Open er een en probeer het opnieuw.
 PcUnreachable = De pc antwoordt niet. Controleer of het venster "Uitwisselen met de telefoon" open is, of beide apparaten op dezelfde wifi zitten, en de firewall van de pc.
 PcLinkWrong = Deze QR-code komt niet van Nougat op een computer in het lokale netwerk.
+ToolsTitle = Gereedschap
+ToolsPages = Pagina's
+ToolsText = Tekst en AI
+ToolsConvert = Omzetten en vergelijken
+ToolsFill = Invullen en meten
+ToolsSecurity = Vertrouwelijkheid
 """

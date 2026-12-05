@@ -909,6 +909,9 @@ class ViewerState(
         }
     }
 
+    /** Feuille « Outils » (tous les outils du document, ranges par familles). */
+    var toolsOpen by mutableStateOf(false)
+
     /** Redresser a la main : la page montree dans la fenetre (null = fenetre fermee). */
     var manualStraightenPage: Int? by mutableStateOf(null)
 

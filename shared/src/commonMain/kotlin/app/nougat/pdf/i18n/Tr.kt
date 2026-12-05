@@ -757,4 +757,10 @@ PcSent = Gönderildi: dosya PC'nin İndirilenler klasöründe.
 PcNoDocument = PC'deki Nougat'ta açık belge yok. Bir belge açıp yeniden deneyin.
 PcUnreachable = PC yanıt vermiyor. "Telefonla paylaş" penceresinin açık olduğunu, iki cihazın aynı Wi-Fi'da olduğunu ve PC'nin güvenlik duvarını kontrol edin.
 PcLinkWrong = Bu QR kodu yerel ağdaki bir bilgisayarda çalışan Nougat'tan gelmiyor.
+ToolsTitle = Araçlar
+ToolsPages = Sayfalar
+ToolsText = Metin ve yapay zekâ
+ToolsConvert = Dönüştür ve karşılaştır
+ToolsFill = Doldur ve ölç
+ToolsSecurity = Gizlilik
 """

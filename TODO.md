@@ -73,9 +73,10 @@
       appui long ou clic droit pour la choisir, glisser pour déplacer, coin bas droit pour la taille.
 - [x] Même chose pour les barres de censure pendant la vérification (avant « Confirmer ») : glisser
       pour déplacer, coin bas droit pour la taille, glisser sur une partie vide pour ajouter une barre.
-- [x] Barre du bas plus claire : regrouper les outils au lieu du menu ⋮ (Censurer, Remplir un
-      formulaire papier…), et dans Éditer faire apparaître les outils de pages (Compresser, Numéros
-      de page, Rogner, Redresser), comme Annoter montre ses outils.
+- [x] Barre du bas plus claire : bouton « Outils » (en haut, à côté de ⋮) qui ouvre une feuille
+      rangée par familles (Pages, Texte et IA, Convertir et comparer, Remplir et mesurer,
+      Confidentialité) ; le menu ⋮ ne garde que le fichier (ouvrir, enregistrer, partager,
+      imprimer, échanger, mot de passe) et les réglages. Dans Éditer, les outils de pages sont visibles.
 - [x] Rogner à la main (cadre à tirer à la souris ou au doigt), en plus du rognage automatique.
 - [x] Redresser à la main : curseur d'angle (±15°, par demi-degré) avec aperçu et grille, pour
       cette page ou toutes.
@@ -143,7 +144,12 @@
       « Page 3 sur 12 », chiffres romains), paragraphe coupé par un changement de page recollé
       (et mot coupé « exem- ple » ressoudé).
 - [x] Export en livre numérique EPUB 3 (un chapitre par grand titre, table des matières).
-- [ ] Notes de bas de page reliées à leur appel, tables des matières détectées (plus tard).
+- [ ] Encore chez PDF Craft, pas chez nous : formules mathématiques reconnues (LaTeX dans le
+      Markdown, MathML dans l'EPUB) ; images et figures gardées dans le Markdown et l'EPUB (avec leur
+      légende) ; notes de bas de page reliées à leur appel ; table des matières reprise des signets
+      du PDF ; couverture et auteur dans l'EPUB ; ordre de lecture des mises en page compliquées
+      (colonnes, encadrés) par un modèle de mise en page ; OCR des livres scannés par un modèle
+      d'IA (DeepSeek OCR, carte graphique) plutôt que Tesseract.
 
 ## Autres idées
 

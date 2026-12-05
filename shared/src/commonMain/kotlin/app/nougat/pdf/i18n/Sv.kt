@@ -757,4 +757,10 @@ PcSent = Skickat: filen finns i mappen Hämtade filer på datorn.
 PcNoDocument = Inget dokument är öppet i Nougat på datorn. Öppna ett och försök igen.
 PcUnreachable = Datorn svarar inte. Kontrollera att fönstret "Utbyt med telefonen" är öppet, att båda enheterna är på samma wifi, och datorns brandvägg.
 PcLinkWrong = Den här QR-koden kommer inte från Nougat på en dator i det lokala nätverket.
+ToolsTitle = Verktyg
+ToolsPages = Sidor
+ToolsText = Text och AI
+ToolsConvert = Konvertera och jämför
+ToolsFill = Fyll i och mät
+ToolsSecurity = Sekretess
 """

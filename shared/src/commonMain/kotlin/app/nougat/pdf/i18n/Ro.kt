@@ -758,4 +758,10 @@ PcSent = Trimis: fișierul este în folderul Descărcări al PC-ului.
 PcNoDocument = Niciun document nu este deschis în Nougat pe PC. Deschideți unul, apoi încercați din nou.
 PcUnreachable = PC-ul nu răspunde. Verificați că fereastra „Schimb cu telefonul” este deschisă, că ambele dispozitive sunt pe același Wi-Fi și firewallul PC-ului.
 PcLinkWrong = Acest cod QR nu provine de la Nougat pe un computer din rețeaua locală.
+ToolsTitle = Instrumente
+ToolsPages = Pagini
+ToolsText = Text și IA
+ToolsConvert = Conversie și comparare
+ToolsFill = Completare și măsurare
+ToolsSecurity = Confidențialitate
 """
