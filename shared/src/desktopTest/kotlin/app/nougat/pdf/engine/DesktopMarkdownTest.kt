@@ -16,7 +16,7 @@ class DesktopMarkdownTest {
     private val sample = """
         # Devis de rénovation
 
-        Merci pour votre demande. Voici le **détail** des travaux, avec un *lien* vers [notre site](https://artisango.ch).
+        Merci pour votre demande. Voici le **détail** des travaux, avec un *lien* vers [notre site](https://example.com).
 
         ## Travaux
 
@@ -54,7 +54,7 @@ class DesktopMarkdownTest {
         assertEquals(1, blocks.count { it is MdBlock.Rule })
         val intro = blocks.filterIsInstance<MdBlock.Paragraph>().first().spans
         assertTrue(intro.any { it.text == "détail" && it.font == FontKind.Bold })
-        assertTrue(intro.any { it.text.contains("notre site (https://artisango.ch)") })
+        assertTrue(intro.any { it.text.contains("notre site (https://example.com)") })
     }
 
     @Test
