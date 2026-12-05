@@ -30,6 +30,25 @@ fun natives(platform: String) = listOf(
     "org.bytedeco:javacpp:${libs.versions.javacpp.get()}:$platform",
 )
 
+/**
+ * Mac : le jar natif de Tesseract contient aussi le programme « tesseract » en ligne de commande.
+ * L'app ne s'en sert pas (elle appelle la bibliotheque), et la notarisation d'Apple le refuse
+ * (programme non signe dans un jar). On en fait une copie sans ce programme.
+ */
+val tesseractNative: Configuration = configurations.create("tesseractNative") { isTransitive = false }
+dependencies { tesseractNative("org.bytedeco:tesseract:${libs.versions.tesseract.get()}:$hostPlatform") }
+val tesseractWithoutCli = tasks.register<Jar>("tesseractWithoutCli") {
+    archiveFileName.set("tesseract-${libs.versions.tesseract.get()}-$hostPlatform.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("natives"))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ tesseractNative.map { zipTree(it) } }) { exclude("org/bytedeco/tesseract/*/tesseract") }
+}
+
+/** Natives de la machine qui construit ; sur Mac, Tesseract sans son programme en ligne de commande. */
+fun hostNatives(): List<Any> =
+    if (hostPlatform.startsWith("macosx")) natives(hostPlatform).drop(1) + listOf(files(tesseractWithoutCli))
+    else natives(hostPlatform)
+
 kotlin {
     jvmToolchain(21)
 
@@ -52,7 +71,7 @@ kotlin {
             // Bibliotheque graphique native de Compose, pour rendre des pages pendant les tests.
             implementation(compose.desktop.currentOs)
             // Tesseract de la machine qui lance les tests (Linux sur GitHub, Mac en local).
-            for (n in natives(hostPlatform)) runtimeOnly(n)
+            for (n in hostNatives()) runtimeOnly(n)
         }
         getByName("desktopMain") {
             // Code commun a l'ordinateur et a Android (Java/JVM) : l'assistant Claude.
@@ -66,7 +85,7 @@ kotlin {
                 implementation(libs.tesseract)
                 implementation(libs.leptonica)
                 implementation(libs.javacpp)
-                for (n in natives(hostPlatform)) runtimeOnly(n)
+                for (n in hostNatives()) runtimeOnly(n)
             }
         }
     }
