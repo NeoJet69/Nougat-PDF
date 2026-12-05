@@ -116,6 +116,22 @@ private class DesktopPdfDocument(private val doc: PDDocument) : PdfDocument {
         QrCodes.decode(image.toGrayImage())
     }
 
+    override suspend fun outline(): List<OutlineEntry> = withContext(Dispatchers.IO) {
+        mutex.withLock { runCatching { outlineWithPdfBox(doc) }.getOrDefault(emptyList()) }
+    }
+
+    override suspend fun info(): DocInfo = withContext(Dispatchers.IO) {
+        mutex.withLock { runCatching { infoWithPdfBox(doc) }.getOrDefault(DocInfo(null, null)) }
+    }
+
+    override suspend fun imageRects(index: Int): List<NormRect> = withContext(Dispatchers.IO) {
+        mutex.withLock { runCatching { imageRectsWithPdfBox(doc, index) }.getOrDefault(emptyList()) }
+    }
+
+    override suspend fun renderZoneJpeg(index: Int, zone: NormRect, dpi: Int): ByteArray? = withContext(Dispatchers.IO) {
+        mutex.withLock { runCatching { renderZoneJpegWithPdfBox(renderer, index, zone, dpi) }.getOrNull() }
+    }
+
     override suspend fun hasForm(): Boolean = withContext(Dispatchers.IO) {
         mutex.withLock { runCatching { documentHasForm(doc) }.getOrDefault(false) }
     }

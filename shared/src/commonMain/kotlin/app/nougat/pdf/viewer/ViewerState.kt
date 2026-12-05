@@ -1832,18 +1832,22 @@ class ViewerState(
 
     // ---- Markdown ---------------------------------------------------------------------------------
 
+    /** Le texte du document en Markdown, titres repris des signets du PDF s'il en a. */
+    private suspend fun documentMarkdown(s: DocumentSession): String = PdfToMarkdown.convert(
+        (0 until s.pageCount).map { i ->
+            val size = s.pageSizes.getOrNull(i) ?: PageSize(A4_WIDTH, A4_HEIGHT)
+            PageLines(s.textBlocks(i), size.width, size.height)
+        },
+        outline = s.document.outline(),
+    )
+
     /** Enregistre le texte du document en Markdown (titres, listes, tableaux) a l'endroit choisi. */
     fun exportMarkdown() {
         val s = session ?: return
         scope.launch {
             busyMessage = tr(Str.ExportingMarkdown)
             val markdown = try {
-                PdfToMarkdown.convert(
-                    (0 until s.pageCount).map { i ->
-                        val size = s.pageSizes.getOrNull(i) ?: PageSize(A4_WIDTH, A4_HEIGHT)
-                        PageLines(s.textBlocks(i), size.width, size.height)
-                    },
-                )
+                documentMarkdown(s)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -1878,13 +1882,18 @@ class ViewerState(
             busyMessage = tr(Str.ExportingEpub)
             val title = s.name.substringBeforeLast('.')
             val bytes = try {
-                val markdown = PdfToMarkdown.convert(
-                    (0 until s.pageCount).map { i ->
-                        val size = s.pageSizes.getOrNull(i) ?: PageSize(A4_WIDTH, A4_HEIGHT)
-                        PageLines(s.textBlocks(i), size.width, size.height)
-                    },
-                )
-                if (markdown.isBlank()) null else EpubWriter.build(markdown, title, app.nougat.pdf.i18n.I18n.lang.code, title.hashCode().toUInt().toString(16))
+                val markdown = documentMarkdown(s)
+                val info = s.document.info()
+                // La premiere page sert de couverture.
+                val cover = runCatching { s.document.renderPageJpeg(0, 1000) }.getOrNull()
+                if (markdown.isBlank()) {
+                    null
+                } else {
+                    EpubWriter.build(
+                        markdown, info.title ?: title, app.nougat.pdf.i18n.I18n.lang.code, title.hashCode().toUInt().toString(16),
+                        author = info.author, cover = cover,
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {

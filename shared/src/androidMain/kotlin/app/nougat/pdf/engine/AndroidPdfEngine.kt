@@ -218,6 +218,47 @@ private class AndroidPdfDocument(
         }
     }
 
+    override suspend fun outline(): List<OutlineEntry> = withContext(Dispatchers.IO) {
+        textMutex.withLock {
+            runCatching { outlineAndroid(textDoc ?: PDDocument.load(textFile).also { textDoc = it }) }.getOrDefault(emptyList())
+        }
+    }
+
+    override suspend fun info(): DocInfo = withContext(Dispatchers.IO) {
+        textMutex.withLock {
+            runCatching { infoAndroid(textDoc ?: PDDocument.load(textFile).also { textDoc = it }) }.getOrDefault(DocInfo(null, null))
+        }
+    }
+
+    override suspend fun imageRects(index: Int): List<NormRect> = withContext(Dispatchers.IO) {
+        textMutex.withLock {
+            runCatching { imageRectsAndroid(textDoc ?: PDDocument.load(textFile).also { textDoc = it }, index) }.getOrDefault(emptyList())
+        }
+    }
+
+    override suspend fun renderZoneJpeg(index: Int, zone: NormRect, dpi: Int): ByteArray? = withContext(Dispatchers.IO) {
+        renderMutex.withLock {
+            runCatching {
+                renderer.openPage(index).use { page ->
+                    // Seule la zone est dessinee : la page est agrandie puis decalee sur l'image.
+                    val scale = dpi / 72f
+                    val w = ((zone.right - zone.left) * page.width * scale).roundToInt()
+                    val h = ((zone.bottom - zone.top) * page.height * scale).roundToInt()
+                    if (w < 8 || h < 8 || w * h > 24_000_000) return@use null
+                    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    bitmap.eraseColor(Color.WHITE)
+                    val matrix = android.graphics.Matrix().apply {
+                        setScale(scale, scale)
+                        postTranslate(-zone.left * page.width * scale, -zone.top * page.height * scale)
+                    }
+                    page.render(bitmap, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    java.io.ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
+                        .also { bitmap.recycle() }
+                }
+            }.getOrNull()
+        }
+    }
+
     override suspend fun hasForm(): Boolean = withContext(Dispatchers.IO) {
         textMutex.withLock {
             runCatching {

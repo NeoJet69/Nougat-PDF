@@ -101,7 +101,25 @@ interface PdfDocument : AutoCloseable {
 
     /** Les textes des codes QR dessines sur la page [index] (QR-facture...). */
     suspend fun qrCodes(index: Int): List<String> = emptyList()
+
+    /** Les signets du PDF (sa table des matieres), dans l'ordre ; vide s'il n'y en a pas. */
+    suspend fun outline(): List<OutlineEntry> = emptyList()
+
+    /** Titre et auteur enregistres dans le PDF. */
+    suspend fun info(): DocInfo = DocInfo(null, null)
+
+    /** Les images de la page [index] : leur place sur la page affichee. */
+    suspend fun imageRects(index: Int): List<NormRect> = emptyList()
+
+    /** La zone [zone] de la page [index] en JPEG, a [dpi] points par pouce, ou null. */
+    suspend fun renderZoneJpeg(index: Int, zone: NormRect, dpi: Int): ByteArray? = null
 }
+
+/** Un signet : son titre, sa page (a partir de 0) et sa profondeur (0 = premier niveau). */
+data class OutlineEntry(val title: String, val page: Int, val level: Int)
+
+/** Titre et auteur du document (null s'ils ne sont pas renseignes). */
+data class DocInfo(val title: String?, val author: String?)
 
 data class PageSize(val width: Float, val height: Float) {
     val aspectRatio: Float get() = if (height > 0f) width / height else 1f

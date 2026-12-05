@@ -9,8 +9,20 @@ object EpubWriter {
     /** Un chapitre : son titre et ses blocs. */
     internal class Chapter(val title: String, val blocks: List<MdBlock>)
 
-    /** Le fichier EPUB (octets) du texte Markdown [markdown], intitule [title], en langue [language]. */
-    fun build(markdown: String, title: String, language: String, id: String): ByteArray {
+    /**
+     * Le fichier EPUB (octets) du texte Markdown [markdown], intitule [title], en langue [language].
+     * [author] : l'auteur enregistre dans le PDF ; [cover] : la premiere page en JPEG (couverture) ;
+     * [images] : les images citees par le Markdown (« images/... »), en JPEG.
+     */
+    fun build(
+        markdown: String,
+        title: String,
+        language: String,
+        id: String,
+        author: String? = null,
+        cover: ByteArray? = null,
+        images: Map<String, ByteArray> = emptyMap(),
+    ): ByteArray {
         val chapters = placeNotes(chapters(MarkdownParser.parse(markdown), title))
         val zip = StoredZip()
         // Le fichier « mimetype » doit etre le premier, non compresse.
@@ -27,6 +39,18 @@ object EpubWriter {
         val manifest = StringBuilder()
         val spine = StringBuilder()
         val nav = StringBuilder()
+        if (cover != null) {
+            zip.add("OEBPS/images/cover.jpg", cover)
+            manifest.append("    <item id=\"cover-img\" href=\"images/cover.jpg\" media-type=\"image/jpeg\" properties=\"cover-image\"/>\n")
+            manifest.append("    <item id=\"cover\" href=\"cover.xhtml\" media-type=\"application/xhtml+xml\"/>\n")
+            spine.append("    <itemref idref=\"cover\" linear=\"no\"/>\n")
+            zip.add("OEBPS/cover.xhtml", page(title, lang, "  <div class=\"cover\"><img src=\"images/cover.jpg\" alt=\"${xml(title)}\"/></div>").encodeToByteArray())
+        }
+        images.entries.sortedBy { it.key }.forEachIndexed { k, (name, bytes) ->
+            val safe = name.removePrefix("images/").filter { it.isLetterOrDigit() || it in "-_." }
+            zip.add("OEBPS/images/$safe", bytes)
+            manifest.append("    <item id=\"img${k + 1}\" href=\"images/$safe\" media-type=\"image/jpeg\"/>\n")
+        }
         chapters.forEachIndexed { i, ch ->
             val file = "chap${i + 1}.xhtml"
             zip.add("OEBPS/$file", page(ch.title, lang, html(ch.blocks)).encodeToByteArray())
@@ -47,8 +71,8 @@ object EpubWriter {
     <dc:identifier id="bookid">urn:nougat:${xml(id)}</dc:identifier>
     <dc:title>${xml(title)}</dc:title>
     <dc:language>$lang</dc:language>
-    <dc:creator>Nougat PDF</dc:creator>
-    <meta property="dcterms:modified">2026-01-01T00:00:00Z</meta>
+${author?.takeIf { it.isNotBlank() }?.let { "    <dc:creator>${xml(it)}</dc:creator>\n" }.orEmpty()}    <meta name="generator" content="Nougat PDF"/>
+${if (cover != null) "    <meta name=\"cover\" content=\"cover-img\"/>\n" else ""}    <meta property="dcterms:modified">2026-01-01T00:00:00Z</meta>
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
@@ -186,6 +210,11 @@ table { border-collapse: collapse; margin: 1em 0; }
 th, td { border: 1px solid #999; padding: 0.2em 0.5em; }
 pre { white-space: pre-wrap; font-size: 0.9em; }
 blockquote { margin-left: 1.5em; font-style: italic; }
+.cover { text-align: center; margin: 0; }
+.cover img { max-width: 100%; max-height: 100vh; }
+figure { margin: 1em 0; text-align: center; }
+figure img { max-width: 100%; }
+figcaption { font-size: 0.9em; font-style: italic; }
 aside { font-size: 0.85em; border-top: 1px solid #ccc; margin-top: 1em; padding-top: 0.3em; }
 a[epub|type~="noteref"] { text-decoration: none; }
 """

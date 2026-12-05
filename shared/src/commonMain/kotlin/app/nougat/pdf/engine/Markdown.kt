@@ -27,19 +27,22 @@ object PdfToMarkdown {
     /**
      * [cleanup] : retire les en-tetes et pieds de page repetes (titre courant, numeros de page) et
      * recolle un paragraphe coupe par un changement de page (idee reprise de PDF Craft).
+     * [outline] : les signets du PDF ; leurs titres deviennent les titres du Markdown (#, ##, ###).
      */
-    fun convert(pages: List<PageLines>, cleanup: Boolean = true): String {
+    fun convert(pages: List<PageLines>, cleanup: Boolean = true, outline: List<OutlineEntry> = emptyList()): String {
         val sizes = pages.flatMap { p -> p.blocks.flatMap { b -> List(b.text.length.coerceAtMost(200)) { b.fontSize } } }.sorted()
         val body = if (sizes.isEmpty()) 11f else sizes[sizes.size / 2]
         val furniture = if (cleanup) PageFurniture.detect(pages) else emptySet()
         val parts = ArrayList<String>()
         val notes = ArrayList<Footnotes.Note>()
         var lastPlain = false
-        for (page in pages) {
+        val byPage = outline.groupBy { it.page }
+        for ((index, page) in pages.withIndex()) {
             val kept = Scripts.attach(page.blocks.filter { it !in furniture }, page.width, page.height)
             val (blocks, pageNotes) = Footnotes.extract(kept, body, page.width, notes.size + 1)
             notes.addAll(pageNotes)
-            val pageParts = page(PageLines(blocks, page.width, page.height), body)
+            val found = page(PageLines(blocks, page.width, page.height), body)
+            val pageParts = if (outline.isEmpty()) found else withOutline(found, byPage[index].orEmpty())
             pageParts.forEachIndexed { k, part ->
                 val prev = parts.lastOrNull()
                 if (cleanup && k == 0 && lastPlain && part.plain && prev != null && continuesAcrossPages(prev, part.text)) {
@@ -53,6 +56,45 @@ object PdfToMarkdown {
         // Les notes de bas de page a la fin, chacune reliee a son appel : [^1]: texte.
         notes.forEach { parts.add("[^${it.id}]: ${it.text}") }
         return parts.joinToString("\n\n").trim() + "\n"
+    }
+
+    private val HEADING_MARK = Regex("^#{1,6}\\s+")
+
+    private fun simplified(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+
+    /**
+     * Les titres d'une page d'apres les signets : la ligne qui porte le titre d'un signet devient un
+     * titre du bon niveau (ajoute en haut de la page s'il n'est pas trouve) ; les autres titres,
+     * devines d'apres la taille du texte, passent au troisieme niveau pour ne pas couper les chapitres.
+     */
+    private fun withOutline(parts: List<Part>, entries: List<OutlineEntry>): List<Part> {
+        val out = parts.map { p -> if (p.text.startsWith("# ") || p.text.startsWith("## ")) Part(p.top, "### " + p.text.replace(HEADING_MARK, ""), false) else p }.toMutableList()
+        val matched = HashSet<Int>()
+        var insertAt = 0
+        for (e in entries) {
+            val title = simplified(e.title)
+            if (title.isEmpty()) continue
+            val marks = "#".repeat((e.level + 1).coerceAtMost(3)) + " "
+            val k = out.indices.firstOrNull { k ->
+                val raw = out[k].text.replace(HEADING_MARK, "")
+                val t = simplified(raw)
+                k !in matched && raw.length < 250 && !raw.startsWith("|") &&
+                    (t == title || (t.startsWith(title) && t.length <= title.length + 12) || (title.startsWith(t) && t.length >= 4 && t.length * 10 >= title.length * 6))
+            }
+            if (k != null) {
+                out[k] = Part(out[k].top, marks + out[k].text.replace(HEADING_MARK, ""), false)
+                matched.add(k)
+                insertAt = k + 1
+            } else {
+                val shifted = matched.map { if (it >= insertAt) it + 1 else it }
+                matched.clear()
+                matched.addAll(shifted)
+                out.add(insertAt, Part(out.getOrNull(insertAt)?.top ?: 0f, marks + e.title, false))
+                matched.add(insertAt)
+                insertAt++
+            }
+        }
+        return out
     }
 
     /** Vrai si [next] (debut de page) continue la phrase de [prev] (fin de la page precedente). */

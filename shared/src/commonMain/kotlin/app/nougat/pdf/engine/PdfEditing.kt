@@ -185,6 +185,25 @@ data class PageGeometry(val x0: Float, val y0: Float, val width: Float, val heig
     }
 }
 
+/**
+ * La place sur la page affichee (fractions, origine en haut a gauche) d'une image posee avec la
+ * matrice [ctm] (a, b, c, d, e, f) dans le repere du fichier.
+ */
+fun PageGeometry.imageRect(ctm: FloatArray): NormRect {
+    val m = displayToPdfMatrix()
+    val xs = FloatArray(4)
+    val ys = FloatArray(4)
+    val corners = arrayOf(0f to 0f, 1f to 0f, 0f to 1f, 1f to 1f)
+    corners.forEachIndexed { k, (u, v) ->
+        // Coin de l'image dans le fichier, puis dans la page affichee (inverse d'une rotation).
+        val x = ctm[0] * u + ctm[2] * v + ctm[4] - m[4]
+        val y = ctm[1] * u + ctm[3] * v + ctm[5] - m[5]
+        xs[k] = (m[0] * x + m[1] * y) / displayWidth
+        ys[k] = 1f - (m[2] * x + m[3] * y) / displayHeight
+    }
+    return NormRect(xs.min().coerceIn(0f, 1f), ys.min().coerceIn(0f, 1f), xs.max().coerceIn(0f, 1f), ys.max().coerceIn(0f, 1f))
+}
+
 fun normalizeRotation(degrees: Int): Int = ((degrees % 360) + 360) % 360
 
 /** Format A4 en points. */
