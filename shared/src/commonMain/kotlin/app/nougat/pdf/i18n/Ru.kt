@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, длительность {1}
 VoiceParticipants = Участники:
 VoiceSummary = Резюме
 VoiceTranscript = Расшифровка
+TransferFirewallButton = Разрешить в брандмауэре
+TransferFirewallDone = Правило добавлено в брандмауэр Windows (частные сети).
+TransferFirewallFailed = Правило не добавлено (отказано в разрешении?). Попробуйте ещё раз.
+TransferPrivateNetwork = Правило действует для частных сетей. Если Wi-Fi в Windows отмечен как «Общедоступная» (Параметры, Сеть и Интернет, свойства Wi-Fi), дома выберите «Частная».
 """

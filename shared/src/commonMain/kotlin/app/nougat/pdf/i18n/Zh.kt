@@ -696,4 +696,8 @@ VoiceSubtitle = {0}，时长 {1}
 VoiceParticipants = 参与者：
 VoiceSummary = 摘要
 VoiceTranscript = 转写
+TransferFirewallButton = 在防火墙中允许
+TransferFirewallDone = 已将规则添加到 Windows 防火墙（专用网络）。
+TransferFirewallFailed = 未添加规则（权限被拒绝？）。您可以重试。
+TransferPrivateNetwork = 该规则适用于专用网络。如果 Windows 中的 Wi-Fi 设为“公用”（设置、网络和 Internet、Wi-Fi 属性），在家请改为“专用”。
 """

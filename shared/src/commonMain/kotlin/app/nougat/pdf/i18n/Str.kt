@@ -105,4 +105,5 @@ enum class Str {
     ZoneOcr, ZoneOcrHint, ZoneOcrWorking, ZoneOcrNothing, ZoneOcrCopy, ZoneOcrCopied, ZoneOcrAdd, ZoneOcrAgain,
     MarkCopy, MarkCut, MarkPaste, MarkDuplicate, MarkDelete,
     VoiceNotes, VoiceNotesHint, VoiceDefaultTitle, VoiceSpeaker, VoiceTitle, VoiceListening, VoiceTapToRecord, VoiceWhoSpeaks, VoiceRenameHint, VoiceRename, VoiceAddSummary, VoicePrivacy, VoiceCreatePdf, VoiceNoPermission, VoiceUnavailable, VoiceOtherLanguage, VoiceLanguageMissing, VoiceNothing, VoiceSummarizing, VoiceSummaryFailed, VoiceSubtitle, VoiceParticipants, VoiceSummary, VoiceTranscript,
+    TransferFirewallButton, TransferFirewallDone, TransferFirewallFailed, TransferPrivateNetwork,
 }

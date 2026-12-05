@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, duration {1}
 VoiceParticipants = Participants:
 VoiceSummary = Summary
 VoiceTranscript = Transcript
+TransferFirewallButton = Allow in the firewall
+TransferFirewallDone = Rule added to the Windows firewall (private networks).
+TransferFirewallFailed = The rule was not added (permission refused?). You can try again.
+TransferPrivateNetwork = The rule applies to private networks. If your Wi-Fi is set to "Public" in Windows (Settings, Network and Internet, Wi-Fi properties), switch it to "Private" at home.
 """

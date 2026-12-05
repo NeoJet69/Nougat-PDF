@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, duración {1}
 VoiceParticipants = Participantes:
 VoiceSummary = Resumen
 VoiceTranscript = Transcripción
+TransferFirewallButton = Permitir en el cortafuegos
+TransferFirewallDone = Regla añadida al cortafuegos de Windows (redes privadas).
+TransferFirewallFailed = No se añadió la regla (¿permiso denegado?). Puede intentarlo de nuevo.
+TransferPrivateNetwork = La regla vale para redes privadas. Si su Wi-Fi está como "Pública" en Windows (Configuración, Red e Internet, propiedades del Wi-Fi), cámbielo a "Privada" en casa.
 """

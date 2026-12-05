@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, тривалість {1}
 VoiceParticipants = Учасники:
 VoiceSummary = Підсумок
 VoiceTranscript = Розшифровка
+TransferFirewallButton = Дозволити в брандмауері
+TransferFirewallDone = Правило додано до брандмауера Windows (приватні мережі).
+TransferFirewallFailed = Правило не додано (відмовлено в дозволі?). Спробуйте ще раз.
+TransferPrivateNetwork = Правило діє для приватних мереж. Якщо Wi-Fi у Windows позначено як «Загальнодоступна» (Параметри, Мережа й Інтернет, властивості Wi-Fi), удома виберіть «Приватна».
 """

@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, duur {1}
 VoiceParticipants = Deelnemers:
 VoiceSummary = Samenvatting
 VoiceTranscript = Transcriptie
+TransferFirewallButton = Toestaan in de firewall
+TransferFirewallDone = Regel toegevoegd aan de Windows-firewall (privénetwerken).
+TransferFirewallFailed = De regel is niet toegevoegd (toestemming geweigerd?). U kunt het opnieuw proberen.
+TransferPrivateNetwork = De regel geldt voor privénetwerken. Staat uw wifi in Windows op "Openbaar" (Instellingen, Netwerk en internet, wifi-eigenschappen), zet het thuis op "Privé".
 """

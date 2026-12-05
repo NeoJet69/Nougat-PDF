@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, czas {1}
 VoiceParticipants = Uczestnicy:
 VoiceSummary = Podsumowanie
 VoiceTranscript = Transkrypcja
+TransferFirewallButton = Zezwól w zaporze
+TransferFirewallDone = Reguła dodana do zapory systemu Windows (sieci prywatne).
+TransferFirewallFailed = Reguła nie została dodana (odmowa zgody?). Możesz spróbować ponownie.
+TransferPrivateNetwork = Reguła dotyczy sieci prywatnych. Jeśli Wi-Fi ma w Windows profil „Publiczna” (Ustawienia, Sieć i Internet, właściwości Wi-Fi), w domu zmień go na „Prywatna”.
 """

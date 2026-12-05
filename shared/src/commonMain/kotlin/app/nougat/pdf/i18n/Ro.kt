@@ -697,4 +697,8 @@ VoiceSubtitle = {0}, durată {1}
 VoiceParticipants = Participanți:
 VoiceSummary = Rezumat
 VoiceTranscript = Transcriere
+TransferFirewallButton = Permite în firewall
+TransferFirewallDone = Regulă adăugată în firewallul Windows (rețele private).
+TransferFirewallFailed = Regula nu a fost adăugată (permisiune refuzată?). Puteți încerca din nou.
+TransferPrivateNetwork = Regula se aplică rețelelor private. Dacă Wi-Fi-ul este setat „Public” în Windows (Setări, Rețea și Internet, proprietăți Wi-Fi), acasă treceți-l pe „Privat”.
 """

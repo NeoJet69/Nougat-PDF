@@ -697,4 +697,8 @@ VoiceSubtitle = {0}, durée {1}
 VoiceParticipants = Participants :
 VoiceSummary = Résumé
 VoiceTranscript = Transcription
+TransferFirewallButton = Autoriser dans le pare-feu
+TransferFirewallDone = Règle ajoutée au pare-feu de Windows (réseaux privés).
+TransferFirewallFailed = La règle n'a pas été ajoutée (accord refusé ?). Vous pouvez réessayer.
+TransferPrivateNetwork = La règle vaut pour les réseaux privés. Si votre Wi-Fi est réglé en « Public » dans Windows (Paramètres, Réseau et Internet, propriétés du Wi-Fi), passez-le en « Privé » chez vous.
 """

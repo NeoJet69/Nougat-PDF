@@ -36,6 +36,15 @@ interface LocalTransfer {
     fun start(texts: TransferPageTexts, document: () -> Pair<String, String>?, onFile: (String, String) -> Unit): TransferAddress?
 
     fun stop()
+
+    /**
+     * Ajoute la regle du pare-feu (Windows : demande l'accord de l'administrateur) qui laisse le
+     * telephone joindre la page. Vrai si la regle est en place. Null si la plateforme n'en a pas.
+     */
+    suspend fun allowInFirewall(): Boolean? = null
+
+    /** Vrai si [allowInFirewall] sait faire quelque chose ici (Windows). */
+    val canAllowInFirewall: Boolean get() = false
 }
 
 /** Un fichier recu du telephone. */
@@ -52,10 +61,15 @@ class TransferState {
     var noNetwork by mutableStateOf(false)
     val received = mutableStateListOf<ReceivedFile>()
 
+    /** Regle du pare-feu : null = pas encore demandee, vrai = ajoutee, faux = refusee ou echec. */
+    var firewallDone by mutableStateOf<Boolean?>(null)
+    var firewallBusy by mutableStateOf(false)
+
     fun reset() {
         dialogOpen = false
         address = null
         noNetwork = false
         received.clear()
+        firewallBusy = false
     }
 }

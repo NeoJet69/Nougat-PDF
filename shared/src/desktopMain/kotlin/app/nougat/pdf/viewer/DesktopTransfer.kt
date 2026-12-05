@@ -34,11 +34,15 @@ class DesktopTransfer(private val folder: File = defaultFolder()) : LocalTransfe
         return TransferAddress(url, QrCodes.encode(url), folder.absolutePath)
     }
 
-    /** Demarre le serveur sur toutes les interfaces, port libre au hasard. */
+    /**
+     * Demarre le serveur sur toutes les interfaces, sur le port fixe [FIXED_PORT] (une regle de
+     * pare-feu reste valable d'une fois a l'autre) ou, s'il est pris, sur un port libre au hasard.
+     */
     internal fun startServer(texts: TransferPageTexts, document: () -> Pair<String, String>?, onFile: (String, String) -> Unit) {
         stop()
         token = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(16).also { SecureRandom().nextBytes(it) })
-        val s = HttpServer.create(InetSocketAddress(0), 16)
+        val s = runCatching { HttpServer.create(InetSocketAddress(FIXED_PORT), 16) }.getOrNull()
+            ?: HttpServer.create(InetSocketAddress(0), 16)
         s.executor = Executors.newFixedThreadPool(3) { r -> Thread(r, "nougat-wifi").apply { isDaemon = true } }
         s.createContext("/") { ex ->
             try {
@@ -53,6 +57,29 @@ class DesktopTransfer(private val folder: File = defaultFolder()) : LocalTransfe
         Thread { s.start() }.apply { isDaemon = true; start(); join() }
         server = s
         port = s.address.port
+    }
+
+    override val canAllowInFirewall: Boolean get() = System.getProperty("os.name").orEmpty().startsWith("Windows")
+
+    override suspend fun allowInFirewall(): Boolean? {
+        if (!System.getProperty("os.name").orEmpty().startsWith("Windows")) return null
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            // Le script lance une seconde fenetre PowerShell « en tant qu'administrateur » (Windows
+            // affiche l'accord) qui ajoute la regle pour les reseaux prives et de domaine.
+            val script = """
+                ${'$'}rule = "New-NetFirewallRule -DisplayName 'Nougat PDF (echange Wi-Fi)' -Direction Inbound -Protocol TCP -LocalPort ${'$'}(${'$'}args[0]) -Profile Private,Domain -Action Allow"
+                ${'$'}rule = "if (-not (Get-NetFirewallRule -DisplayName 'Nougat PDF (echange Wi-Fi)' -ErrorAction SilentlyContinue)) { ${'$'}rule }"
+                try {
+                    ${'$'}p = Start-Process powershell.exe -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', ${'$'}rule
+                    exit ${'$'}p.ExitCode
+                } catch { exit 5 }
+            """.trimIndent()
+            runCatching {
+                val p = app.nougat.pdf.engine.PowerShellScript.process("pare-feu", script, FIXED_PORT.toString()).redirectErrorStream(true).start()
+                p.inputStream.readAllBytes()
+                p.waitFor() == 0
+            }.getOrDefault(false)
+        }
     }
 
     override fun stop() {
@@ -228,6 +255,9 @@ class DesktopTransfer(private val folder: File = defaultFolder()) : LocalTransfe
     }
 
     companion object {
+        /** Toujours le meme port (sauf s'il est pris) : la regle du pare-feu le vise. */
+        const val FIXED_PORT = 54193
+
         /** Au-dela, le fichier est refuse (300 Mo). */
         const val MAX_BYTES = 300L * 1024 * 1024
 

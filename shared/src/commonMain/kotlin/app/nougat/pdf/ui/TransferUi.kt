@@ -17,6 +17,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,6 +58,20 @@ fun TransferDialog(state: ViewerState) {
                     }
                     if (state.session != null) Text(tr(Str.TransferPhoneDocument), style = MaterialTheme.typography.bodySmall, color = muted)
                     Text(tr(Str.TransferFirewall), style = MaterialTheme.typography.bodySmall, color = muted)
+                    if (state.canAllowInFirewall) {
+                        when (t.firewallDone) {
+                            true -> Text(tr(Str.TransferFirewallDone), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            else -> {
+                                OutlinedButton(onClick = state::allowTransferInFirewall, enabled = !t.firewallBusy) {
+                                    Text(tr(Str.TransferFirewallButton))
+                                }
+                                if (t.firewallDone == false) {
+                                    Text(tr(Str.TransferFirewallFailed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        }
+                        Text(tr(Str.TransferPrivateNetwork), style = MaterialTheme.typography.bodySmall, color = muted)
+                    }
                     Text(tr(Str.TransferTrouble), style = MaterialTheme.typography.bodySmall, color = muted)
 
                     Text(tr(Str.TransferReceived), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

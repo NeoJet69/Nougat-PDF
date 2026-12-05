@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, süre {1}
 VoiceParticipants = Katılımcılar:
 VoiceSummary = Özet
 VoiceTranscript = Döküm
+TransferFirewallButton = Güvenlik duvarında izin ver
+TransferFirewallDone = Windows güvenlik duvarına kural eklendi (özel ağlar).
+TransferFirewallFailed = Kural eklenmedi (izin reddedildi mi?). Yeniden deneyebilirsiniz.
+TransferPrivateNetwork = Kural özel ağlar için geçerlidir. Wi-Fi Windows'ta "Ortak" olarak ayarlıysa (Ayarlar, Ağ ve İnternet, Wi-Fi özellikleri), evde "Özel" yapın.
 """

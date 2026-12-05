@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, διάρκεια {1}
 VoiceParticipants = Συμμετέχοντες:
 VoiceSummary = Περίληψη
 VoiceTranscript = Καταγραφή
+TransferFirewallButton = Να επιτρέπεται στο τείχος προστασίας
+TransferFirewallDone = Ο κανόνας προστέθηκε στο τείχος προστασίας των Windows (ιδιωτικά δίκτυα).
+TransferFirewallFailed = Ο κανόνας δεν προστέθηκε (άρνηση άδειας;). Μπορείτε να δοκιμάσετε ξανά.
+TransferPrivateNetwork = Ο κανόνας ισχύει για ιδιωτικά δίκτυα. Αν το Wi-Fi είναι «Δημόσιο» στα Windows (Ρυθμίσεις, Δίκτυο και Internet, ιδιότητες Wi-Fi), στο σπίτι κάντε το «Ιδιωτικό».
 """

@@ -53,11 +53,10 @@
 
 - [x] Échange par Wi-Fi, cause trouvée : le Pixel 9 Pro de Dylan bloque le réseau local (sécurités
       du téléphone) ; avec un OnePlus, la page marche. Aide ajoutée dans la fenêtre.
-- [ ] Échange par Wi-Fi (suite) : le téléphone trouve bien l'adresse (192.168.0.39:54193) mais Chrome dit
-      « Ce site est inaccessible, ERR_TOO_MANY_RETRIES » : la connexion est bloquée. Causes probables :
-      pare-feu Windows (accès refusé ou réseau réglé en « Public ») ou VPN sur le téléphone. À faire :
-      aide dans la fenêtre (pare-feu, réseau privé, VPN, Wi-Fi invité), port fixe pour une règle de
-      pare-feu stable, et proposer d'ajouter la règle de pare-feu à l'installation.
+- [x] Échange par Wi-Fi (suite) : port fixe 54193 (repli au hasard s'il est pris), bouton
+      « Autoriser dans le pare-feu » dans la fenêtre (Windows demande l'accord administrateur,
+      règle pour les réseaux privés et de domaine), aide Public/Privé. Reste à tester chez Dylan.
+      La règle à l'installation (MSI) demanderait un WiX personnalisé : laissé de côté, le bouton suffit.
 - [ ] Échange par câble USB, pour les téléphones qui bloquent le Wi-Fi local. Pistes : le téléphone
       branché apparaît comme un appareil MTP ; Nougat sur Windows le détecte (API Windows Portable
       Devices) et liste ses PDF et photos à importer, ou y copie le document ouvert. À éviter : le

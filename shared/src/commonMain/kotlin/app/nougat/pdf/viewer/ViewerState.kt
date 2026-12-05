@@ -1113,6 +1113,20 @@ class ViewerState(
         if (address == null) transfer.noNetwork = true else transfer.address = address
     }
 
+    val canAllowInFirewall: Boolean get() = files.localTransfer?.canAllowInFirewall == true
+
+    /** Ajoute la regle du pare-feu de Windows (Windows demande l'accord de l'administrateur). */
+    fun allowTransferInFirewall() {
+        val local = files.localTransfer ?: return
+        if (transfer.firewallBusy) return
+        transfer.firewallBusy = true
+        scope.launch {
+            val ok = runCatching { local.allowInFirewall() }.getOrNull() == true
+            transfer.firewallBusy = false
+            transfer.firewallDone = ok
+        }
+    }
+
     fun closeTransfer() {
         files.localTransfer?.stop()
         transfer.reset()

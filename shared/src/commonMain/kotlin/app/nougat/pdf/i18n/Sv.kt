@@ -696,4 +696,8 @@ VoiceSubtitle = {0}, längd {1}
 VoiceParticipants = Deltagare:
 VoiceSummary = Sammanfattning
 VoiceTranscript = Transkription
+TransferFirewallButton = Tillåt i brandväggen
+TransferFirewallDone = Regel tillagd i Windows-brandväggen (privata nätverk).
+TransferFirewallFailed = Regeln lades inte till (nekades behörighet?). Du kan försöka igen.
+TransferPrivateNetwork = Regeln gäller privata nätverk. Om ditt wifi är inställt som "Offentligt" i Windows (Inställningar, Nätverk och Internet, wifi-egenskaper), ändra till "Privat" hemma.
 """
