@@ -706,4 +706,17 @@ CropManualHint = Desenhe um quadro à volta do que deve ficar.
 CropWhichPages = Recortar só esta página, ou todas as páginas no mesmo sítio?
 CropThisPage = Esta página
 CropAllPages = Todas as páginas
+CompareDocuments = Comparar com outra versão
+Comparing = A comparar os dois documentos…
+CompareTitle = Comparação
+CompareSubtitle = Antes: {0} · Depois: {1} · {2}
+CompareSummary = Passagens alteradas: {0}. Adicionadas: {1}. Removidas: {2}. As palavras alteradas estão a negrito.
+CompareIdentical = O texto dos dois documentos é idêntico.
+ComparePage = Página {0}
+CompareAdded = Adicionado:
+CompareRemoved = Removido:
+CompareBefore = Antes:
+CompareAfter = Depois:
+ComparePassword = O ficheiro escolhido está protegido por palavra-passe: abra-o, retire a proteção e tente novamente.
+CompareNoText = Não há texto para comparar. Para uma digitalização, reconheça primeiro o texto (OCR).
 """

@@ -15,6 +15,7 @@ import app.nougat.pdf.assistant.NougatToolbox
 import app.nougat.pdf.engine.A4_HEIGHT
 import app.nougat.pdf.engine.A4_WIDTH
 import app.nougat.pdf.engine.EditableDoc
+import app.nougat.pdf.engine.DocCompare
 import app.nougat.pdf.engine.EpubWriter
 import app.nougat.pdf.engine.VoiceNotes
 import app.nougat.pdf.engine.VoiceSegment
@@ -1011,6 +1012,57 @@ class ViewerState(
             voice.open = false
             val safe = title.map { if (it.isLetterOrDigit() || it == ' ' || it == '-') it else '_' }.joinToString("").trim().ifBlank { "Notes" }
             createNow("$safe.pdf", tr(Str.CreatingPdf)) { MarkdownLayout.render(it, MarkdownParser.parse(md)) }
+        }
+    }
+
+    // ---- Comparer deux versions ---------------------------------------------------------------------
+
+    /**
+     * Compare le texte du document ouvert (la nouvelle version) avec un PDF choisi (l'ancienne),
+     * puis ouvre le rapport des differences, en PDF.
+     */
+    fun compareWithAnother() {
+        val s = session ?: return
+        scope.launch {
+            val other = files.pickPdf() ?: return@launch
+            busyMessage = tr(Str.Comparing)
+            val md = try {
+                val before = engine.open(other.path).use { d -> DocCompare.lines((0 until d.pageCount).map { d.textBlocks(it) }) }
+                val after = DocCompare.lines((0 until s.pageCount).map { s.textBlocks(it) })
+                if (before.isEmpty() && after.isEmpty()) {
+                    null
+                } else {
+                    val labels = DocCompare.Labels(
+                        title = tr(Str.CompareTitle),
+                        subtitle = tr(Str.CompareSubtitle, other.name, s.name, files.today().ifBlank { files.todayIso() }),
+                        summary = tr(Str.CompareSummary),
+                        identical = tr(Str.CompareIdentical),
+                        page = tr(Str.ComparePage),
+                        added = tr(Str.CompareAdded),
+                        removed = tr(Str.CompareRemoved),
+                        before = tr(Str.CompareBefore),
+                        after = tr(Str.CompareAfter),
+                    )
+                    DocCompare.markdown(DocCompare.changes(before, after), labels)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: PasswordRequiredException) {
+                errorMessage = tr(Str.ComparePassword)
+                return@launch
+            } catch (e: Throwable) {
+                errorMessage = tr(Str.CannotOpen, other.name, e.message ?: e::class.simpleName)
+                return@launch
+            } finally {
+                busyMessage = null
+            }
+            if (md == null) {
+                errorMessage = tr(Str.CompareNoText)
+                return@launch
+            }
+            runAfterConfirm {
+                scope.launch { createNow(tr(Str.CompareTitle) + ".pdf", tr(Str.CreatingPdf)) { MarkdownLayout.render(it, MarkdownParser.parse(md)) } }
+            }
         }
     }
 

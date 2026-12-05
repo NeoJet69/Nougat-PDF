@@ -706,4 +706,17 @@ CropManualHint = Dra en ram runt det som ska behållas.
 CropWhichPages = Beskär bara den här sidan, eller alla sidor på samma ställe?
 CropThisPage = Den här sidan
 CropAllPages = Alla sidor
+CompareDocuments = Jämför med en annan version
+Comparing = Jämför de två dokumenten…
+CompareTitle = Jämförelse
+CompareSubtitle = Före: {0} · Efter: {1} · {2}
+CompareSummary = Ändrade stycken: {0}. Tillagda: {1}. Borttagna: {2}. Ändrade ord är i fetstil.
+CompareIdentical = Texten i båda dokumenten är identisk.
+ComparePage = Sida {0}
+CompareAdded = Tillagt:
+CompareRemoved = Borttaget:
+CompareBefore = Före:
+CompareAfter = Efter:
+ComparePassword = Den valda filen är lösenordsskyddad: öppna den, ta bort skyddet och försök igen.
+CompareNoText = Ingen text att jämföra. För en skanning, känn igen texten först (OCR).
 """

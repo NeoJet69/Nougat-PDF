@@ -121,6 +121,10 @@
 - [x] Rognage à la main : « Rogner » propose les marges blanches automatiques ou un cadre tiré à la
       souris (ou au doigt), pour cette page ou toutes les pages.
 
+- [x] Comparer deux versions d'un document (menu ⋮) : le texte est aligné ligne par ligne, puis
+      mot par mot ; un rapport PDF liste les passages modifiés, ajoutés et retirés, mots changés en
+      gras. Idée suivante : surligner les différences directement sur les pages.
+
 ## Idées reprises de PDF Craft (oomol-lab/pdf-craft, MIT)
 
 - [x] Export Markdown plus propre : en-têtes et pieds de page répétés retirés (titre courant,

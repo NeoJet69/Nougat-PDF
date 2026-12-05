@@ -706,4 +706,17 @@ CropManualHint = Trek een kader rond wat moet blijven.
 CropWhichPages = Alleen deze pagina bijsnijden, of alle pagina's op dezelfde plek?
 CropThisPage = Deze pagina
 CropAllPages = Alle pagina's
+CompareDocuments = Vergelijken met een andere versie
+Comparing = De twee documenten worden vergeleken…
+CompareTitle = Vergelijking
+CompareSubtitle = Voor: {0} · Na: {1} · {2}
+CompareSummary = Gewijzigde passages: {0}. Toegevoegd: {1}. Verwijderd: {2}. Gewijzigde woorden staan vet.
+CompareIdentical = De tekst van beide documenten is identiek.
+ComparePage = Pagina {0}
+CompareAdded = Toegevoegd:
+CompareRemoved = Verwijderd:
+CompareBefore = Voor:
+CompareAfter = Na:
+ComparePassword = Het gekozen bestand is beveiligd met een wachtwoord: open het, verwijder de beveiliging en probeer het opnieuw.
+CompareNoText = Geen tekst om te vergelijken. Herken bij een scan eerst de tekst (OCR).
 """

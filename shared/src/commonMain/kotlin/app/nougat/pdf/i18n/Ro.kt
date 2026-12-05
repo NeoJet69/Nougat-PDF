@@ -707,4 +707,17 @@ CropManualHint = Trageți un cadru în jurul a ceea ce rămâne.
 CropWhichPages = Decupați doar această pagină sau toate paginile în același loc?
 CropThisPage = Această pagină
 CropAllPages = Toate paginile
+CompareDocuments = Comparați cu altă versiune
+Comparing = Se compară cele două documente…
+CompareTitle = Comparație
+CompareSubtitle = Înainte: {0} · După: {1} · {2}
+CompareSummary = Pasaje modificate: {0}. Adăugate: {1}. Eliminate: {2}. Cuvintele schimbate sunt îngroșate.
+CompareIdentical = Textul celor două documente este identic.
+ComparePage = Pagina {0}
+CompareAdded = Adăugat:
+CompareRemoved = Eliminat:
+CompareBefore = Înainte:
+CompareAfter = După:
+ComparePassword = Fișierul ales este protejat cu parolă: deschideți-l, eliminați protecția, apoi încercați din nou.
+CompareNoText = Niciun text de comparat. Pentru o scanare, recunoașteți mai întâi textul (OCR).
 """

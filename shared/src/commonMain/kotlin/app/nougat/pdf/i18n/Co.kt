@@ -707,4 +707,17 @@ CropManualHint = Tirez un cadre autour de ce qu'il faut garder.
 CropWhichPages = Rogner seulement cette page, ou toutes les pages au même endroit ?
 CropThisPage = Cette page
 CropAllPages = Toutes les pages
+CompareDocuments = Comparer avec une autre version
+Comparing = Comparaison des deux documents…
+CompareTitle = Comparaison
+CompareSubtitle = Avant : {0} · Après : {1} · {2}
+CompareSummary = Passages modifiés : {0}. Ajoutés : {1}. Retirés : {2}. Les mots changés sont en gras.
+CompareIdentical = Le texte des deux documents est identique.
+ComparePage = Page {0}
+CompareAdded = Ajouté :
+CompareRemoved = Retiré :
+CompareBefore = Avant :
+CompareAfter = Après :
+ComparePassword = Le fichier choisi est protégé par un mot de passe : ouvrez-le, enlevez la protection, puis recommencez.
+CompareNoText = Aucun texte à comparer. Pour un scan, reconnaissez d'abord le texte (OCR).
 """

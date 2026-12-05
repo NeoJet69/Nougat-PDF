@@ -204,6 +204,11 @@ object NougatIcons {
         )
     }
 
+    /** Deux pages cote a cote : comparer deux versions. */
+    val Compare by lazy {
+        svgIcon("Compare", "M10,3H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h5v2h2V1h-2v2zM10,18H5l5,-6v6zM19,3h-5v2h5v13l-5,-6v9h5c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2z")
+    }
+
     /** Une liste numerotee : numeros de page. */
     val Numbers by lazy {
         svgIcon("Numbers", "M2,17h2v0.5L3,17.5v1h1v0.5L2,19v1h3v-4L2,16v1zM3,8h1L4,4L2,4v1h1v3zM2,11h1.8L2,13.1v0.9h3v-1L3.2,13L5,10.9L5,10L2,10v1zM7,5v2h14L21,5L7,5zM7,19h14v-2L7,17v2zM7,13h14v-2L7,11v2z")

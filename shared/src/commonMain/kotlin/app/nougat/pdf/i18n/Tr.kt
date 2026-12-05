@@ -706,4 +706,17 @@ CropManualHint = Kalacak kısmın çevresine bir çerçeve çizin.
 CropWhichPages = Yalnızca bu sayfa mı kırpılsın, yoksa tüm sayfalar aynı yerden mi?
 CropThisPage = Bu sayfa
 CropAllPages = Tüm sayfalar
+CompareDocuments = Başka bir sürümle karşılaştır
+Comparing = İki belge karşılaştırılıyor…
+CompareTitle = Karşılaştırma
+CompareSubtitle = Önce: {0} · Sonra: {1} · {2}
+CompareSummary = Değişen bölümler: {0}. Eklenen: {1}. Kaldırılan: {2}. Değişen sözcükler kalın yazılmıştır.
+CompareIdentical = İki belgenin metni aynı.
+ComparePage = Sayfa {0}
+CompareAdded = Eklendi:
+CompareRemoved = Kaldırıldı:
+CompareBefore = Önce:
+CompareAfter = Sonra:
+ComparePassword = Seçilen dosya parola korumalı: açın, korumayı kaldırın ve yeniden deneyin.
+CompareNoText = Karşılaştırılacak metin yok. Taranmış belgede önce metni tanıyın (OCR).
 """

@@ -706,4 +706,17 @@ CropManualHint = 在要保留的内容周围拖出一个框。
 CropWhichPages = 只裁剪此页，还是在同一位置裁剪所有页面？
 CropThisPage = 此页
 CropAllPages = 所有页面
+CompareDocuments = 与另一个版本比较
+Comparing = 正在比较两个文档…
+CompareTitle = 比较
+CompareSubtitle = 之前：{0} · 之后：{1} · {2}
+CompareSummary = 修改的段落：{0}。新增：{1}。删除：{2}。更改的词语以粗体显示。
+CompareIdentical = 两个文档的文本完全相同。
+ComparePage = 第 {0} 页
+CompareAdded = 新增：
+CompareRemoved = 删除：
+CompareBefore = 之前：
+CompareAfter = 之后：
+ComparePassword = 所选文件受密码保护：请打开它，移除保护，然后重试。
+CompareNoText = 没有可比较的文本。若是扫描件，请先识别文字（OCR）。
 """

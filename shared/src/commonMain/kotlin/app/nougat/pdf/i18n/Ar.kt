@@ -707,4 +707,17 @@ CropManualHint = اسحب إطارًا حول ما يجب الاحتفاظ به.
 CropWhichPages = قص هذه الصفحة فقط، أم كل الصفحات في المكان نفسه؟
 CropThisPage = هذه الصفحة
 CropAllPages = كل الصفحات
+CompareDocuments = المقارنة مع نسخة أخرى
+Comparing = جارٍ مقارنة المستندين…
+CompareTitle = مقارنة
+CompareSubtitle = قبل: {0} · بعد: {1} · {2}
+CompareSummary = المقاطع المعدّلة: {0}. المضافة: {1}. المحذوفة: {2}. الكلمات المتغيرة بخط عريض.
+CompareIdentical = نص المستندين متطابق.
+ComparePage = الصفحة {0}
+CompareAdded = أضيف:
+CompareRemoved = حُذف:
+CompareBefore = قبل:
+CompareAfter = بعد:
+ComparePassword = الملف المختار محمي بكلمة مرور: افتحه وأزل الحماية ثم أعد المحاولة.
+CompareNoText = لا يوجد نص للمقارنة. للمستند الممسوح، تعرّف على النص أولًا (OCR).
 """

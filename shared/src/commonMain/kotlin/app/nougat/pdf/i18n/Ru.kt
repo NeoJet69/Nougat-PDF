@@ -706,4 +706,17 @@ CropManualHint = Обведите рамкой то, что нужно оста�
 CropWhichPages = Обрезать только эту страницу или все страницы в том же месте?
 CropThisPage = Эта страница
 CropAllPages = Все страницы
+CompareDocuments = Сравнить с другой версией
+Comparing = Сравнение двух документов…
+CompareTitle = Сравнение
+CompareSubtitle = До: {0} · После: {1} · {2}
+CompareSummary = Изменённые фрагменты: {0}. Добавлено: {1}. Удалено: {2}. Изменённые слова выделены жирным.
+CompareIdentical = Текст обоих документов одинаков.
+ComparePage = Страница {0}
+CompareAdded = Добавлено:
+CompareRemoved = Удалено:
+CompareBefore = До:
+CompareAfter = После:
+ComparePassword = Выбранный файл защищён паролем: откройте его, снимите защиту и повторите.
+CompareNoText = Нет текста для сравнения. Для скана сначала распознайте текст (OCR).
 """
