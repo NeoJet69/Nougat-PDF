@@ -11,7 +11,7 @@ object EpubWriter {
 
     /** Le fichier EPUB (octets) du texte Markdown [markdown], intitule [title], en langue [language]. */
     fun build(markdown: String, title: String, language: String, id: String): ByteArray {
-        val chapters = chapters(MarkdownParser.parse(markdown), title)
+        val chapters = placeNotes(chapters(MarkdownParser.parse(markdown), title))
         val zip = StoredZip()
         // Le fichier « mimetype » doit etre le premier, non compresse.
         zip.add("mimetype", "application/epub+zip".encodeToByteArray())
@@ -80,6 +80,29 @@ $spine  </spine>
         return result
     }
 
+    /**
+     * Chaque note de bas de page va a la fin du chapitre qui l'appelle : la liseuse l'ouvre dans une
+     * bulle quand on touche l'appel, sans changer de page.
+     */
+    internal fun placeNotes(chapters: List<Chapter>): List<Chapter> {
+        val notes = chapters.flatMap { ch -> ch.blocks.filterIsInstance<MdBlock.Footnote>() }
+        if (notes.isEmpty()) return chapters
+        fun calls(b: MdBlock): List<String> = when (b) {
+            is MdBlock.Heading -> b.spans.mapNotNull { it.note }
+            is MdBlock.Paragraph -> b.spans.mapNotNull { it.note }
+            is MdBlock.ListItem -> b.spans.mapNotNull { it.note }
+            is MdBlock.Quote -> b.spans.mapNotNull { it.note }
+            is MdBlock.Table -> b.rows.flatten().flatten().mapNotNull { it.note }
+            else -> emptyList()
+        }
+        val home = HashMap<String, Int>()
+        chapters.forEachIndexed { i, ch -> ch.blocks.flatMap(::calls).forEach { home.putIfAbsent(it, i) } }
+        return chapters.mapIndexed { i, ch ->
+            val mine = notes.filter { (home[it.label] ?: chapters.lastIndex) == i }
+            Chapter(ch.title, ch.blocks.filter { it !is MdBlock.Footnote } + mine)
+        }.filter { it.blocks.isNotEmpty() || chapters.size == 1 }
+    }
+
     internal fun html(blocks: List<MdBlock>): String {
         val out = StringBuilder()
         var list: String? = null
@@ -101,6 +124,8 @@ $spine  </spine>
                 is MdBlock.Quote -> out.append("  <blockquote><p>").append(spans(b.spans)).append("</p></blockquote>\n")
                 is MdBlock.Code -> out.append("  <pre><code>").append(xml(b.lines.joinToString("\n"))).append("</code></pre>\n")
                 is MdBlock.Rule -> out.append("  <hr/>\n")
+                is MdBlock.Footnote -> out.append("  <aside epub:type=\"footnote\" id=\"fn-").append(xml(b.label)).append("\"><p><strong>")
+                    .append(xml(b.label)).append(".</strong> ").append(spans(b.spans)).append("</p></aside>\n")
                 is MdBlock.Table -> {
                     out.append("  <table>\n")
                     b.rows.forEachIndexed { r, row ->
@@ -119,6 +144,7 @@ $spine  </spine>
 
     private fun spans(spans: List<MdSpan>): String = spans.joinToString("") { s ->
         val t = xml(s.text)
+        if (s.note != null) return@joinToString "<a epub:type=\"noteref\" href=\"#fn-${xml(s.note)}\"><sup>${xml(s.note)}</sup></a>"
         when (s.font) {
             FontKind.Bold -> "<strong>$t</strong>"
             FontKind.Italic -> "<em>$t</em>"
@@ -152,13 +178,16 @@ $body
         }
     }
 
-    private const val CSS = """body { font-family: serif; line-height: 1.5; margin: 0 4%; }
+    private const val CSS = """@namespace epub "http://www.idpf.org/2007/ops";
+body { font-family: serif; line-height: 1.5; margin: 0 4%; }
 h1, h2, h3 { font-family: sans-serif; line-height: 1.2; }
 p { margin: 0 0 0.8em 0; text-align: justify; }
 table { border-collapse: collapse; margin: 1em 0; }
 th, td { border: 1px solid #999; padding: 0.2em 0.5em; }
 pre { white-space: pre-wrap; font-size: 0.9em; }
 blockquote { margin-left: 1.5em; font-style: italic; }
+aside { font-size: 0.85em; border-top: 1px solid #ccc; margin-top: 1em; padding-top: 0.3em; }
+a[epub|type~="noteref"] { text-decoration: none; }
 """
 }
 

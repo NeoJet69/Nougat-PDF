@@ -33,9 +33,13 @@ object PdfToMarkdown {
         val body = if (sizes.isEmpty()) 11f else sizes[sizes.size / 2]
         val furniture = if (cleanup) PageFurniture.detect(pages) else emptySet()
         val parts = ArrayList<String>()
+        val notes = ArrayList<Footnotes.Note>()
         var lastPlain = false
         for (page in pages) {
-            val pageParts = page(PageLines(page.blocks.filter { it !in furniture }, page.width, page.height), body)
+            val kept = Scripts.attach(page.blocks.filter { it !in furniture }, page.width, page.height)
+            val (blocks, pageNotes) = Footnotes.extract(kept, body, page.width, notes.size + 1)
+            notes.addAll(pageNotes)
+            val pageParts = page(PageLines(blocks, page.width, page.height), body)
             pageParts.forEachIndexed { k, part ->
                 val prev = parts.lastOrNull()
                 if (cleanup && k == 0 && lastPlain && part.plain && prev != null && continuesAcrossPages(prev, part.text)) {
@@ -46,6 +50,8 @@ object PdfToMarkdown {
                 lastPlain = part.plain
             }
         }
+        // Les notes de bas de page a la fin, chacune reliee a son appel : [^1]: texte.
+        notes.forEach { parts.add("[^${it.id}]: ${it.text}") }
         return parts.joinToString("\n\n").trim() + "\n"
     }
 
@@ -114,7 +120,7 @@ object PdfToMarkdown {
                 val table = rows.subList(i, j)
                 val md = StringBuilder()
                 table.forEachIndexed { k, row ->
-                    md.append("| ").append(row.joinToString(" | ") { escapeCell(it.text) }).append(" |")
+                    md.append("| ").append(row.joinToString(" | ") { escapeCell(Scripts.plain(it.text)) }).append(" |")
                     if (k == 0) md.append("\n|").append(" --- |".repeat(cells))
                     if (k < table.size - 1) md.append('\n')
                 }
@@ -128,7 +134,7 @@ object PdfToMarkdown {
         // 3. Le reste en paragraphes : titres d'apres la taille, listes d'apres la puce.
         val ordered = page.blocks.filter { it in loose }
         for (p in Paragraphs.group(0, ordered, page.width, page.height)) {
-            val text = p.text.trim()
+            val text = Scripts.plain(p.text).trim()
             if (text.isEmpty() || NUMBER_ONLY.matches(text)) continue
             val md = when {
                 p.fontSize >= body * 1.6f && text.length < 150 -> "# $text"
@@ -147,8 +153,8 @@ object PdfToMarkdown {
 
 // ---- Markdown vers PDF ---------------------------------------------------------------------------
 
-/** Un morceau de texte dans une police. */
-class MdSpan(val text: String, val font: FontKind)
+/** Un morceau de texte dans une police ; [note] : appel de note de bas de page ([^1]). */
+class MdSpan(val text: String, val font: FontKind, val note: String? = null)
 
 sealed interface MdBlock {
     class Heading(val level: Int, val spans: List<MdSpan>) : MdBlock
@@ -157,6 +163,8 @@ sealed interface MdBlock {
     class Quote(val spans: List<MdSpan>) : MdBlock
     class Code(val lines: List<String>) : MdBlock
     class Table(val rows: List<List<List<MdSpan>>>) : MdBlock
+    /** Note de bas de page : « [^label]: texte ». */
+    class Footnote(val label: String, val spans: List<MdSpan>) : MdBlock
     data object Rule : MdBlock
 }
 
@@ -165,6 +173,7 @@ object MarkdownParser {
     private val BULLET = Regex("^(\\s*)[-*+]\\s+(.*)$")
     private val NUMBERED = Regex("^(\\s*)(\\d+)[.)]\\s+(.*)$")
     private val RULE = Regex("^\\s*([-*_])(\\s*\\1){2,}\\s*$")
+    private val FOOTNOTE = Regex("^\\[\\^([^\\]\\s]{1,20})]:\\s*(.*)$")
     private val TABLE_SEPARATOR = Regex("^\\s*\\|?\\s*:?-{2,}:?\\s*(\\|\\s*:?-{2,}:?\\s*)*\\|?\\s*$")
 
     fun parse(text: String): List<MdBlock> {
@@ -191,6 +200,14 @@ object MarkdownParser {
                 }
                 line.isBlank() -> flush()
                 RULE.matches(line) -> { flush(); blocks.add(MdBlock.Rule) }
+                FOOTNOTE.matches(line) -> {
+                    flush()
+                    val m = FOOTNOTE.find(line)!!
+                    val text = StringBuilder(m.groupValues[2])
+                    // Les lignes suivantes en retrait continuent la note.
+                    while (i + 1 < lines.size && lines[i + 1].startsWith("    ") && lines[i + 1].isNotBlank()) text.append(' ').append(lines[++i].trim())
+                    blocks.add(MdBlock.Footnote(m.groupValues[1], inline(text.toString())))
+                }
                 HEADING.matches(line) -> {
                     flush()
                     val m = HEADING.find(line)!!
@@ -262,6 +279,17 @@ object MarkdownParser {
             val c = s[i]
             when {
                 c == '\\' && i + 1 < s.length -> { sb.append(s[i + 1]); i += 2; continue }
+                c == '[' && i + 2 < s.length && s[i + 1] == '^' && s.indexOf(']', i).let { it in i + 3..i + 22 } -> {
+                    val end = s.indexOf(']', i)
+                    val label = s.substring(i + 2, end)
+                    if (label.none { it.isWhitespace() }) {
+                        flush()
+                        spans.add(MdSpan("[$label]", FontKind.Regular, note = label))
+                        i = end + 1
+                        continue
+                    }
+                    sb.append(c)
+                }
                 c == '`' -> {
                     val end = s.indexOf('`', i + 1)
                     if (end > i) {
@@ -387,6 +415,7 @@ object MarkdownLayout {
                     writeLines(block.spans.map { MdSpan(it.text, if (it.font == FontKind.Mono) FontKind.Mono else FontKind.Bold) }, size, 0f, INK, gapAfter = size * 0.4f)
                 }
                 is MdBlock.Paragraph -> writeLines(block.spans, BODY, 0f, INK)
+                is MdBlock.Footnote -> writeLines(block.spans, 9f, 18f, MUTED, block.label + ".", gapAfter = 3f)
                 is MdBlock.ListItem -> writeLines(block.spans, BODY, 18f + block.depth * 16f, INK, block.marker, gapAfter = 3f)
                 is MdBlock.Quote -> {
                     val top = y
