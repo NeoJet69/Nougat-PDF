@@ -114,4 +114,5 @@ enum class Str {
     ExpenseReport, ExpenseWorking, ExpenseTitle, ExpenseSubtitle, ExpenseColPage, ExpenseColMerchant, ExpenseColDate, ExpenseColTotal, ExpenseColVat, ExpenseColRate, ExpenseColCurrency, ExpenseSum, ExpenseCheck, ExpenseNoText,
     PcReceive, PcReceiveHint, PcSend, PcReceiving, PcSending, PcSent, PcNoDocument, PcUnreachable, PcLinkWrong,
     ToolsTitle, ToolsPages, ToolsText, ToolsConvert, ToolsFill, ToolsSecurity,
+    ExportMarkdownAi,
 }

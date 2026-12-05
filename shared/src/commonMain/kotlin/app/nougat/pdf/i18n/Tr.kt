@@ -763,4 +763,5 @@ ToolsText = Metin ve yapay zekâ
 ToolsConvert = Dönüştür ve karşılaştır
 ToolsFill = Doldur ve ölç
 ToolsSecurity = Gizlilik
+ExportMarkdownAi = Yapay zekâ ile Markdown (taramalar ve formüller)
 """

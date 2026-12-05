@@ -764,4 +764,5 @@ ToolsText = النص والذكاء الاصطناعي
 ToolsConvert = التحويل والمقارنة
 ToolsFill = التعبئة والقياس
 ToolsSecurity = الخصوصية
+ExportMarkdownAi = Markdown بالذكاء الاصطناعي (المستندات الممسوحة والصيغ)
 """

@@ -764,4 +764,5 @@ ToolsText = Text și IA
 ToolsConvert = Conversie și comparare
 ToolsFill = Completare și măsurare
 ToolsSecurity = Confidențialitate
+ExportMarkdownAi = Markdown cu IA (scanări și formule)
 """

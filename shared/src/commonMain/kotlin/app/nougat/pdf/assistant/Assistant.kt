@@ -144,6 +144,13 @@ interface AssistantEngine {
     suspend fun digest(text: String, instructions: String, settings: AssistantSettings): String =
         throw UnsupportedOperationException("Resume indisponible")
 
+    /**
+     * Lit une image de page ([jpeg]) avec le modele choisi : la reponse brute a [instructions]
+     * (par exemple le Markdown d'une page scannee, formules en LaTeX comprises).
+     */
+    suspend fun readImage(jpeg: ByteArray, instructions: String, settings: AssistantSettings): String =
+        throw UnsupportedOperationException("Lecture d'image indisponible")
+
     /** Les modeles du compte (pour la cle de [settings]) ; vide si la liste n'est pas disponible. */
     suspend fun models(settings: AssistantSettings): List<String> = emptyList()
 }

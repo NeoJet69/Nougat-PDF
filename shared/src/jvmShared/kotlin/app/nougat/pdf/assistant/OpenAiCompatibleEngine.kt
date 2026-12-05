@@ -113,6 +113,18 @@ class OpenAiCompatibleEngine internal constructor(
     override suspend fun digest(text: String, instructions: String, settings: AssistantSettings): String =
         complete(settings, instructions, text)
 
+    override suspend fun readImage(jpeg: ByteArray, instructions: String, settings: AssistantSettings): String {
+        val image = mapOf("type" to "image_url", "image_url" to mapOf("url" to "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(jpeg)))
+        val body = mapOf(
+            "model" to settings.model,
+            "messages" to listOf(mapOf("role" to "user", "content" to listOf(image, mapOf("type" to "text", "text" to instructions)))),
+        )
+        val choice = firstChoice(post(settings, "chat/completions", body))
+        if (choice["finish_reason"] == "content_filter") throw IllegalStateException(tr(Str.ClaudeRefused))
+        @Suppress("UNCHECKED_CAST")
+        return contentText((choice["message"] as? Map<String, Any?>)?.get("content"))
+    }
+
     override suspend fun models(settings: AssistantSettings): List<String> {
         val answer = request(settings, "models", null)
         @Suppress("UNCHECKED_CAST")
@@ -257,6 +269,7 @@ class MultiAssistantEngine(
     override suspend fun findSensitive(text: String, kinds: List<String>, settings: AssistantSettings) = pick(settings).findSensitive(text, kinds, settings)
 
     override suspend fun digest(text: String, instructions: String, settings: AssistantSettings) = pick(settings).digest(text, instructions, settings)
+    override suspend fun readImage(jpeg: ByteArray, instructions: String, settings: AssistantSettings) = pick(settings).readImage(jpeg, instructions, settings)
 
     override suspend fun models(settings: AssistantSettings) = pick(settings).models(settings)
 }

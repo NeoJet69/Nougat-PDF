@@ -155,9 +155,10 @@
       auteur dans l'EPUB.
 - [x] Ordre de lecture des colonnes et des encadrés (découpe de la page le long des grands blancs,
       règle de mise en page et non modèle d'IA).
-- [ ] Encore chez PDF Craft : ordre de lecture et formules par un modèle d'IA de mise en page, OCR
-      des livres scannés par DeepSeek OCR (carte graphique) plutôt que Tesseract. Piste : passer la
-      page en image à l'IA choisie (clé de l'utilisateur) pour les formules d'un scan.
+- [x] Markdown par l'IA (Outils > Convertir) : chaque page part en image à l'IA choisie (clé de l'utilisateur),
+      qui la recopie en Markdown, formules en LaTeX comprises ; pour les scans et les pages de formules.
+      40 pages au plus. À essayer sur un vrai scan avec la clé de Dylan.
+- [ ] Encore chez PDF Craft : OCR des livres scannés par DeepSeek OCR (carte graphique) plutôt que Tesseract.
 
 ## Autres idées
 

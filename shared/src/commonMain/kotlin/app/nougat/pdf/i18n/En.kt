@@ -763,4 +763,5 @@ ToolsText = Text and AI
 ToolsConvert = Convert and compare
 ToolsFill = Fill in and measure
 ToolsSecurity = Privacy
+ExportMarkdownAi = Markdown with AI (scans and formulas)
 """

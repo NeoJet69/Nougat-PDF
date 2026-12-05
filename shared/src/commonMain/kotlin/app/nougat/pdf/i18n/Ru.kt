@@ -763,4 +763,5 @@ ToolsText = Текст и ИИ
 ToolsConvert = Преобразовать и сравнить
 ToolsFill = Заполнить и измерить
 ToolsSecurity = Конфиденциальность
+ExportMarkdownAi = Markdown с помощью ИИ (сканы и формулы)
 """

@@ -763,4 +763,5 @@ ToolsText = Κείμενο και ΤΝ
 ToolsConvert = Μετατροπή και σύγκριση
 ToolsFill = Συμπλήρωση και μέτρηση
 ToolsSecurity = Απόρρητο
+ExportMarkdownAi = Markdown με τεχνητή νοημοσύνη (σαρώσεις και τύποι)
 """

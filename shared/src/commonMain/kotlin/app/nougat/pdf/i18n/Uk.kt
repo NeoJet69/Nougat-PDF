@@ -763,4 +763,5 @@ ToolsText = Текст і ШІ
 ToolsConvert = Перетворити й порівняти
 ToolsFill = Заповнити й виміряти
 ToolsSecurity = Конфіденційність
+ExportMarkdownAi = Markdown за допомогою ШІ (скани та формули)
 """

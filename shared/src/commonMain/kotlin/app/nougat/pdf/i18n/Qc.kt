@@ -764,4 +764,5 @@ ToolsText = Texte et IA
 ToolsConvert = Convertir et comparer
 ToolsFill = Remplir et mesurer
 ToolsSecurity = Confidentialité
+ExportMarkdownAi = Markdown avec l'IA (numérisations pis formules)
 """

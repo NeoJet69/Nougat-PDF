@@ -69,8 +69,9 @@ fun ToolsSheet(state: ViewerState, session: DocumentSession) {
             ),
         )
         add(
-            tr(Str.ToolsConvert) to listOf(
+            tr(Str.ToolsConvert) to listOfNotNull(
                 ToolItem(NougatIcons.Markdown, tr(Str.ExportMarkdown), state::exportMarkdown),
+                if (state.assistantAvailable) ToolItem(NougatIcons.Markdown, tr(Str.ExportMarkdownAi), state::exportMarkdownAi) else null,
                 ToolItem(NougatIcons.Book, tr(Str.ExportEpub), state::exportEpub),
                 ToolItem(NougatIcons.Compare, tr(Str.CompareDocuments), state::compareWithAnother),
                 ToolItem(NougatIcons.Todo, tr(Str.ExpenseReport), state::makeExpenseReport),

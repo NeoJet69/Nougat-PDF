@@ -14,6 +14,7 @@ import com.anthropic.errors.UnauthorizedException
 import com.anthropic.models.messages.Base64ImageSource
 import com.anthropic.models.messages.CacheControlEphemeral
 import com.anthropic.models.messages.ContentBlockParam
+import com.anthropic.models.messages.ImageBlockParam
 import com.anthropic.models.messages.MessageCreateParams
 import com.anthropic.models.messages.MessageParam
 import com.anthropic.models.messages.OutputConfig
@@ -164,6 +165,38 @@ class ClaudeAssistantEngine : AssistantEngine {
         } catch (e: Throwable) {
             throw IllegalStateException(friendlyMessage(e), e)
         }
+        return response.content().mapNotNull { it.text().orElse(null)?.text() }.joinToString("")
+    }
+
+    override suspend fun readImage(jpeg: ByteArray, instructions: String, settings: AssistantSettings): String {
+        val client = clientFor(settings.apiKey)
+        val content = listOf(
+            ContentBlockParam.ofImage(
+                ImageBlockParam.builder()
+                    .source(
+                        Base64ImageSource.builder()
+                            .data(Base64.getEncoder().encodeToString(jpeg))
+                            .mediaType(Base64ImageSource.MediaType.IMAGE_JPEG)
+                            .build(),
+                    )
+                    .build(),
+            ),
+            ContentBlockParam.ofText(TextBlockParam.builder().text(instructions).build()),
+        )
+        val params = MessageCreateParams.builder()
+            .model(settings.model)
+            .maxTokens(8000L)
+            .addMessage(MessageParam.ofUserOfContentBlockParams(content))
+            .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
+            .build()
+        val response = try {
+            withContext(Dispatchers.IO) { client.messages().create(params) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            throw IllegalStateException(friendlyMessage(e), e)
+        }
+        if (response.stopReason().orElse(null) == StopReason.REFUSAL) throw IllegalStateException(tr(Str.ClaudeRefused))
         return response.content().mapNotNull { it.text().orElse(null)?.text() }.joinToString("")
     }
 

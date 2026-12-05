@@ -1903,6 +1903,52 @@ class ViewerState(
     }
 
     /**
+     * Markdown lu par l'IA choisie (cle de l'utilisateur) : chaque page part en image, l'IA la recopie
+     * en Markdown, formules en LaTeX comprises. Pour les scans et les pages de formules.
+     */
+    fun exportMarkdownAi() {
+        val s = session ?: return
+        val ai = assistantEngine
+        if (ai == null || apiKey.isBlank()) {
+            errorMessage = tr(Str.ErrApiKey)
+            return
+        }
+        scope.launch {
+            val total = minOf(s.pageCount, app.nougat.pdf.engine.AiMarkdown.MAX_PAGES)
+            val settings = AssistantSettings(apiKey, assistantModel, assistantProvider)
+            val answers = ArrayList<String>()
+            try {
+                for (i in 0 until total) {
+                    busyMessage = tr(Str.ExportingMarkdown) + " (" + (i + 1) + "/" + total + ")"
+                    val jpeg = s.document.renderPageJpeg(i, app.nougat.pdf.engine.AiMarkdown.PAGE_WIDTH)
+                    answers.add(ai.readImage(jpeg, app.nougat.pdf.engine.AiMarkdown.INSTRUCTIONS, settings))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                errorMessage = e.message ?: e::class.simpleName
+                return@launch
+            } finally {
+                busyMessage = null
+            }
+            val markdown = app.nougat.pdf.engine.AiMarkdown.merge(answers, truncated = s.pageCount > total)
+            if (markdown.isBlank()) {
+                errorMessage = tr(Str.MarkdownNoText)
+                return@launch
+            }
+            val saved = try {
+                files.saveText(markdown, s.name.substringBeforeLast('.') + ".md")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                errorMessage = tr(Str.CannotSave, e.message ?: e::class.simpleName)
+                return@launch
+            }
+            if (saved != null) toast = tr(Str.MarkdownSaved, saved.name)
+        }
+    }
+
+    /**
      * Livre numerique EPUB (liseuse, telephone) : le texte du document, sans en-tetes ni numeros de
      * page, un chapitre par grand titre, table des matieres.
      */

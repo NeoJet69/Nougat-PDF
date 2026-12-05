@@ -763,4 +763,5 @@ ToolsText = 文本和 AI
 ToolsConvert = 转换和比较
 ToolsFill = 填写和测量
 ToolsSecurity = 保密
+ExportMarkdownAi = 用 AI 导出 Markdown（扫描件和公式）
 """

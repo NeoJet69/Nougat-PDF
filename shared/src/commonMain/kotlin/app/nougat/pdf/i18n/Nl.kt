@@ -763,4 +763,5 @@ ToolsText = Tekst en AI
 ToolsConvert = Omzetten en vergelijken
 ToolsFill = Invullen en meten
 ToolsSecurity = Vertrouwelijkheid
+ExportMarkdownAi = Markdown met AI (scans en formules)
 """
