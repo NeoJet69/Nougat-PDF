@@ -700,4 +700,10 @@ TransferFirewallButton = Toestaan in de firewall
 TransferFirewallDone = Regel toegevoegd aan de Windows-firewall (privénetwerken).
 TransferFirewallFailed = De regel is niet toegevoegd (toestemming geweigerd?). U kunt het opnieuw proberen.
 TransferPrivateNetwork = De regel geldt voor privénetwerken. Staat uw wifi in Windows op "Openbaar" (Instellingen, Netwerk en internet, wifi-eigenschappen), zet het thuis op "Privé".
+CropAuto = Witte marges (automatisch)
+CropManual = Kies het deel dat blijft
+CropManualHint = Trek een kader rond wat moet blijven.
+CropWhichPages = Alleen deze pagina bijsnijden, of alle pagina's op dezelfde plek?
+CropThisPage = Deze pagina
+CropAllPages = Alle pagina's
 """

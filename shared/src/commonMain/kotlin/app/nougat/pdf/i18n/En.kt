@@ -700,4 +700,10 @@ TransferFirewallButton = Allow in the firewall
 TransferFirewallDone = Rule added to the Windows firewall (private networks).
 TransferFirewallFailed = The rule was not added (permission refused?). You can try again.
 TransferPrivateNetwork = The rule applies to private networks. If your Wi-Fi is set to "Public" in Windows (Settings, Network and Internet, Wi-Fi properties), switch it to "Private" at home.
+CropAuto = White margins (automatic)
+CropManual = Choose the area to keep
+CropManualHint = Drag a frame around what to keep.
+CropWhichPages = Crop only this page, or every page at the same place?
+CropThisPage = This page
+CropAllPages = All pages
 """

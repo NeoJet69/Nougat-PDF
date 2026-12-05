@@ -701,4 +701,10 @@ TransferFirewallButton = السماح في جدار الحماية
 TransferFirewallDone = أضيفت القاعدة إلى جدار حماية Windows (الشبكات الخاصة).
 TransferFirewallFailed = لم تُضف القاعدة (هل رُفض الإذن؟). يمكنك المحاولة مرة أخرى.
 TransferPrivateNetwork = تنطبق القاعدة على الشبكات الخاصة. إذا كانت شبكة Wi-Fi مضبوطة على "عامة" في Windows (الإعدادات، الشبكة والإنترنت، خصائص Wi-Fi)، فاجعلها "خاصة" في المنزل.
+CropAuto = الهوامش البيضاء (تلقائيًا)
+CropManual = اختيار المنطقة التي تبقى
+CropManualHint = اسحب إطارًا حول ما يجب الاحتفاظ به.
+CropWhichPages = قص هذه الصفحة فقط، أم كل الصفحات في المكان نفسه؟
+CropThisPage = هذه الصفحة
+CropAllPages = كل الصفحات
 """

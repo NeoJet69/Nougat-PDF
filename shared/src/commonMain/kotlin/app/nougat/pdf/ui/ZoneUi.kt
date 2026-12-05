@@ -99,3 +99,21 @@ fun ZoneOcrDialog(state: ViewerState, result: ZoneOcrResult) {
         dismissButton = { TextButton(onClick = { state.zoneOcrResult = null }) { Text(tr(Str.Close)) } },
     )
 }
+
+/** Apres le cadre du rognage a la main : cette page seulement, ou toutes les pages. */
+@Composable
+fun CropChoiceDialog(state: ViewerState) {
+    AlertDialog(
+        onDismissRequest = { state.cropChoice = null },
+        icon = { Icon(NougatIcons.Crop, contentDescription = null) },
+        title = { Text(tr(Str.CropManual)) },
+        text = { Text(tr(Str.CropWhichPages)) },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { state.cropToZone(allPages = false) }) { Text(tr(Str.CropThisPage)) }
+                Button(onClick = { state.cropToZone(allPages = true) }) { Text(tr(Str.CropAllPages)) }
+            }
+        },
+        dismissButton = { TextButton(onClick = { state.cropChoice = null }) { Text(tr(Str.Cancel)) } },
+    )
+}

@@ -142,6 +142,8 @@ private class DesktopEditableDoc(private val doc: PDDocument, private var passwo
 
     override fun cropMargins(pages: List<Int>): Int = cropMarginsWithPdfBox(doc, pages)
 
+    override fun cropTo(pages: List<Int>, frame: NormRect): Int = cropToWithPdfBox(doc, pages, frame)
+
     override fun straighten(pages: List<Int>): Int = straightenWithPdfBox(doc, pages)
 
     override fun compressImages(level: CompressLevel): Int = compressImagesWithPdfBox(doc, level)

@@ -701,4 +701,10 @@ TransferFirewallButton = Permite în firewall
 TransferFirewallDone = Regulă adăugată în firewallul Windows (rețele private).
 TransferFirewallFailed = Regula nu a fost adăugată (permisiune refuzată?). Puteți încerca din nou.
 TransferPrivateNetwork = Regula se aplică rețelelor private. Dacă Wi-Fi-ul este setat „Public” în Windows (Setări, Rețea și Internet, proprietăți Wi-Fi), acasă treceți-l pe „Privat”.
+CropAuto = Margini albe (automat)
+CropManual = Alegeți zona de păstrat
+CropManualHint = Trageți un cadru în jurul a ceea ce rămâne.
+CropWhichPages = Decupați doar această pagină sau toate paginile în același loc?
+CropThisPage = Această pagină
+CropAllPages = Toate paginile
 """

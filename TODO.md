@@ -118,6 +118,9 @@
 - [x] Lien direct vers chaque fichier dans les notes de version (la CI remplace __VERSION__ dans
       .github/release-notes.md au moment de la release).
 
+- [x] Rognage à la main : « Rogner » propose les marges blanches automatiques ou un cadre tiré à la
+      souris (ou au doigt), pour cette page ou toutes les pages.
+
 ## Idées reprises de PDF Craft (oomol-lab/pdf-craft, MIT)
 
 - [x] Export Markdown plus propre : en-têtes et pieds de page répétés retirés (titre courant,

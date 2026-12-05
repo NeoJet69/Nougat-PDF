@@ -669,9 +669,22 @@ private fun EditToolsTray(state: ViewerState, session: DocumentSession) {
         IslandDivider()
         IslandButton(NougatIcons.Compress, tr(Str.Compress), onClick = { state.compressOpen = true }, size = 40.dp, iconSize = 21.dp)
         IslandButton(NougatIcons.Numbers, tr(Str.Stamp), onClick = { state.stampOpen = true }, size = 40.dp, iconSize = 21.dp)
-        IslandButton(NougatIcons.Crop, tr(Str.Crop), onClick = { state.cropPages(all) }, size = 40.dp, iconSize = 21.dp)
+        CropButton(state, all)
         IslandButton(NougatIcons.Straighten, tr(Str.Straighten), onClick = { state.straightenPages(all) }, size = 40.dp, iconSize = 21.dp)
         IslandButton(NougatIcons.Shield, tr(Str.Finalize), onClick = { state.finalizeOpen = true }, size = 40.dp, iconSize = 21.dp)
+    }
+}
+
+/** « Rogner » : marges blanches automatiquement, ou un cadre choisi a la main. */
+@Composable
+private fun CropButton(state: ViewerState, all: Set<Int>) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IslandButton(NougatIcons.Crop, tr(Str.Crop), onClick = { open = true }, size = 40.dp, iconSize = 21.dp)
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(20.dp)) {
+            DropdownMenuItem(text = { Text(tr(Str.CropAuto)) }, onClick = { open = false; state.cropPages(all) })
+            DropdownMenuItem(text = { Text(tr(Str.CropManual)) }, onClick = { open = false; state.startManualCrop() })
+        }
     }
 }
 
@@ -1051,6 +1064,8 @@ private fun PageView(
         // Censure : les trouvailles de la page, a garder ou non d'un toucher.
         if (state.zoneOcrActive) {
             AreaPickOverlay(index) { zone -> state.recognizeZone(index, zone) }
+        } else if (state.cropPickActive) {
+            AreaPickOverlay(index) { zone -> state.pickCropZone(index, zone) }
         } else if (state.measure.active) {
             MeasureOverlay(state, index, pageSize)
         } else if (state.censor.reviewing) {

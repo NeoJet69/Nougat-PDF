@@ -700,4 +700,10 @@ TransferFirewallButton = Tillåt i brandväggen
 TransferFirewallDone = Regel tillagd i Windows-brandväggen (privata nätverk).
 TransferFirewallFailed = Regeln lades inte till (nekades behörighet?). Du kan försöka igen.
 TransferPrivateNetwork = Regeln gäller privata nätverk. Om ditt wifi är inställt som "Offentligt" i Windows (Inställningar, Nätverk och Internet, wifi-egenskaper), ändra till "Privat" hemma.
+CropAuto = Vita marginaler (automatiskt)
+CropManual = Välj området som ska behållas
+CropManualHint = Dra en ram runt det som ska behållas.
+CropWhichPages = Beskär bara den här sidan, eller alla sidor på samma ställe?
+CropThisPage = Den här sidan
+CropAllPages = Alla sidor
 """

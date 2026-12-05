@@ -43,6 +43,19 @@ internal fun cropMarginsWithPdfBox(doc: PDDocument, pages: List<Int>): Int {
     return count
 }
 
+/** Rogne au cadre choisi a la main (le meme cadre, relatif a chaque page). */
+internal fun cropToWithPdfBox(doc: PDDocument, pages: List<Int>, frame: NormRect): Int {
+    var count = 0
+    for (index in pages) {
+        if (index !in 0 until doc.numberOfPages) continue
+        val r = displayFrameToPdf(geometryOf(doc, index), frame)
+        if (r[2] - r[0] < 1f || r[3] - r[1] < 1f) continue
+        doc.getPage(index).cropBox = PDRectangle(r[0], r[1], r[2] - r[0], r[3] - r[1])
+        count++
+    }
+    return count
+}
+
 /** Le cadre [frame] (fractions de la page affichee) dans le repere du fichier : x0, y0, x1, y1. */
 internal fun displayFrameToPdf(g: PageGeometry, frame: NormRect): FloatArray {
     val m = g.displayToPdfMatrix()

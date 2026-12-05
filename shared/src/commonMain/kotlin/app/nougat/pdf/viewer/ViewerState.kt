@@ -462,6 +462,7 @@ class ViewerState(
         when {
             busyMessage != null -> busyCancel?.invoke()
             zoneOcrActive -> zoneOcrActive = false
+            cropPickActive -> cropPickActive = false
             s?.editingBlock != null -> s.editingBlock = null
             s?.editingField != null -> s.editingField = null
             assistant.open -> assistant.open = false
@@ -844,6 +845,34 @@ class ViewerState(
         }
     }
 
+    /** Rognage a la main : on tire le cadre a garder, puis on choisit cette page ou toutes. */
+    var cropPickActive by mutableStateOf(false)
+    var cropChoice: Pair<Int, NormRect>? by mutableStateOf(null)
+
+    fun startManualCrop() {
+        zoneOcrActive = false
+        cropPickActive = true
+        toast = tr(Str.CropManualHint)
+    }
+
+    fun pickCropZone(page: Int, zone: NormRect) {
+        cropPickActive = false
+        cropChoice = page to zone
+    }
+
+    fun cropToZone(allPages: Boolean) {
+        val (page, zone) = cropChoice ?: return
+        cropChoice = null
+        val s = session ?: return
+        val pages = if (allPages) (0 until s.pageCount).toList() else listOf(page)
+        scope.launch {
+            var count = 0
+            if (editNow(tr(Str.Cropping), s.password) { count = it.cropTo(pages, zone) }) {
+                toast = if (count == 0) tr(Str.CropNothing) else trn(Str.Cropped, count)
+            }
+        }
+    }
+
     /** Redresse les pages choisies (scans un peu penches). */
     fun straightenPages(pages: Set<Int>) {
         val s = session ?: return
@@ -992,6 +1021,7 @@ class ViewerState(
     var zoneOcrResult: ZoneOcrResult? by mutableStateOf(null)
 
     fun startZoneOcr() {
+        cropPickActive = false
         zoneOcrActive = true
         toast = tr(Str.ZoneOcrHint)
     }

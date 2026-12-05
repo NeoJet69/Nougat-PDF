@@ -700,4 +700,10 @@ TransferFirewallButton = Permitir en el cortafuegos
 TransferFirewallDone = Regla añadida al cortafuegos de Windows (redes privadas).
 TransferFirewallFailed = No se añadió la regla (¿permiso denegado?). Puede intentarlo de nuevo.
 TransferPrivateNetwork = La regla vale para redes privadas. Si su Wi-Fi está como "Pública" en Windows (Configuración, Red e Internet, propiedades del Wi-Fi), cámbielo a "Privada" en casa.
+CropAuto = Márgenes blancos (automático)
+CropManual = Elegir la zona que se conserva
+CropManualHint = Dibuje un marco alrededor de lo que se conserva.
+CropWhichPages = ¿Recortar solo esta página, o todas las páginas en el mismo lugar?
+CropThisPage = Esta página
+CropAllPages = Todas las páginas
 """

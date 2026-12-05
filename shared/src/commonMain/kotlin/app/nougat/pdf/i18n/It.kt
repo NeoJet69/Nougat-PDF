@@ -700,4 +700,10 @@ TransferFirewallButton = Consenti nel firewall
 TransferFirewallDone = Regola aggiunta al firewall di Windows (reti private).
 TransferFirewallFailed = La regola non è stata aggiunta (autorizzazione negata?). Puoi riprovare.
 TransferPrivateNetwork = La regola vale per le reti private. Se il Wi-Fi è impostato su "Pubblica" in Windows (Impostazioni, Rete e Internet, proprietà Wi-Fi), a casa impostalo su "Privata".
+CropAuto = Margini bianchi (automatico)
+CropManual = Scegli l'area da tenere
+CropManualHint = Traccia un riquadro attorno a ciò che va tenuto.
+CropWhichPages = Ritagliare solo questa pagina, o tutte le pagine nello stesso punto?
+CropThisPage = Questa pagina
+CropAllPages = Tutte le pagine
 """

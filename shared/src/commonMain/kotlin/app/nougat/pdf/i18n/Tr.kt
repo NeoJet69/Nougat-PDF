@@ -700,4 +700,10 @@ TransferFirewallButton = Güvenlik duvarında izin ver
 TransferFirewallDone = Windows güvenlik duvarına kural eklendi (özel ağlar).
 TransferFirewallFailed = Kural eklenmedi (izin reddedildi mi?). Yeniden deneyebilirsiniz.
 TransferPrivateNetwork = Kural özel ağlar için geçerlidir. Wi-Fi Windows'ta "Ortak" olarak ayarlıysa (Ayarlar, Ağ ve İnternet, Wi-Fi özellikleri), evde "Özel" yapın.
+CropAuto = Beyaz kenar boşlukları (otomatik)
+CropManual = Saklanacak alanı seçin
+CropManualHint = Kalacak kısmın çevresine bir çerçeve çizin.
+CropWhichPages = Yalnızca bu sayfa mı kırpılsın, yoksa tüm sayfalar aynı yerden mi?
+CropThisPage = Bu sayfa
+CropAllPages = Tüm sayfalar
 """

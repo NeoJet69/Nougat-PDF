@@ -198,6 +198,8 @@ private class AndroidEditableDoc(
 
     override fun cropMargins(pages: List<Int>): Int = cropMarginsAndroid(doc, src, pages)
 
+    override fun cropTo(pages: List<Int>, frame: NormRect): Int = cropToAndroid(doc, pages, frame)
+
     override fun straighten(pages: List<Int>): Int = straightenAndroid(doc, src, pages)
 
     override fun compressImages(level: CompressLevel): Int = compressImagesAndroid(doc, level)

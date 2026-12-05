@@ -40,16 +40,34 @@ internal fun cropMarginsAndroid(doc: PDDocument, src: File?, pages: List<Int>): 
         val bounds = PageTools.contentBounds(grayPage(doc, src, index, 72f)) ?: continue
         val g = geometryOf(doc, index)
         val frame = PageTools.cropFrame(bounds, g.displayWidth, g.displayHeight) ?: continue
-        val m = g.displayToPdfMatrix()
-        val w = g.displayWidth
-        val h = g.displayHeight
-        val xs = ArrayList<Float>()
-        val ys = ArrayList<Float>()
-        for (x in floatArrayOf(frame.left * w, frame.right * w)) for (y in floatArrayOf(h - frame.bottom * h, h - frame.top * h)) {
-            xs.add(m[0] * x + m[2] * y + m[4])
-            ys.add(m[1] * x + m[3] * y + m[5])
-        }
-        doc.getPage(index).cropBox = PDRectangle(xs.min(), ys.min(), xs.max() - xs.min(), ys.max() - ys.min())
+        doc.getPage(index).cropBox = cropBoxFor(g, frame)
+        count++
+    }
+    return count
+}
+
+/** Le cadre [frame] (fractions de la page affichee) en cadre du fichier. */
+private fun cropBoxFor(g: PageGeometry, frame: NormRect): PDRectangle {
+    val m = g.displayToPdfMatrix()
+    val w = g.displayWidth
+    val h = g.displayHeight
+    val xs = ArrayList<Float>()
+    val ys = ArrayList<Float>()
+    for (x in floatArrayOf(frame.left * w, frame.right * w)) for (y in floatArrayOf(h - frame.bottom * h, h - frame.top * h)) {
+        xs.add(m[0] * x + m[2] * y + m[4])
+        ys.add(m[1] * x + m[3] * y + m[5])
+    }
+    return PDRectangle(xs.min(), ys.min(), xs.max() - xs.min(), ys.max() - ys.min())
+}
+
+/** Rogne au cadre choisi a la main (le meme cadre, relatif a chaque page). */
+internal fun cropToAndroid(doc: PDDocument, pages: List<Int>, frame: NormRect): Int {
+    var count = 0
+    for (index in pages) {
+        if (index !in 0 until doc.numberOfPages) continue
+        val box = cropBoxFor(geometryOf(doc, index), frame)
+        if (box.width < 1f || box.height < 1f) continue
+        doc.getPage(index).cropBox = box
         count++
     }
     return count

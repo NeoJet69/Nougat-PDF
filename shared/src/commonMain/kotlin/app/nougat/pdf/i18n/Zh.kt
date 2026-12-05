@@ -700,4 +700,10 @@ TransferFirewallButton = 在防火墙中允许
 TransferFirewallDone = 已将规则添加到 Windows 防火墙（专用网络）。
 TransferFirewallFailed = 未添加规则（权限被拒绝？）。您可以重试。
 TransferPrivateNetwork = 该规则适用于专用网络。如果 Windows 中的 Wi-Fi 设为“公用”（设置、网络和 Internet、Wi-Fi 属性），在家请改为“专用”。
+CropAuto = 白边（自动）
+CropManual = 选择要保留的区域
+CropManualHint = 在要保留的内容周围拖出一个框。
+CropWhichPages = 只裁剪此页，还是在同一位置裁剪所有页面？
+CropThisPage = 此页
+CropAllPages = 所有页面
 """

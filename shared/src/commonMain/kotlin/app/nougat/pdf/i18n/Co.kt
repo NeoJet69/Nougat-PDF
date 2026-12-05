@@ -701,4 +701,10 @@ TransferFirewallButton = Autoriser dans le pare-feu
 TransferFirewallDone = Règle ajoutée au pare-feu de Windows (réseaux privés).
 TransferFirewallFailed = La règle n'a pas été ajoutée (accord refusé ?). Vous pouvez réessayer.
 TransferPrivateNetwork = La règle vaut pour les réseaux privés. Si votre Wi-Fi est réglé en « Public » dans Windows (Paramètres, Réseau et Internet, propriétés du Wi-Fi), passez-le en « Privé » chez vous.
+CropAuto = Marges blanches (automatique)
+CropManual = Choisir la zone à garder
+CropManualHint = Tirez un cadre autour de ce qu'il faut garder.
+CropWhichPages = Rogner seulement cette page, ou toutes les pages au même endroit ?
+CropThisPage = Cette page
+CropAllPages = Toutes les pages
 """

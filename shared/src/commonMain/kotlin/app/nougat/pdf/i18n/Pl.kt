@@ -700,4 +700,10 @@ TransferFirewallButton = Zezwól w zaporze
 TransferFirewallDone = Reguła dodana do zapory systemu Windows (sieci prywatne).
 TransferFirewallFailed = Reguła nie została dodana (odmowa zgody?). Możesz spróbować ponownie.
 TransferPrivateNetwork = Reguła dotyczy sieci prywatnych. Jeśli Wi-Fi ma w Windows profil „Publiczna” (Ustawienia, Sieć i Internet, właściwości Wi-Fi), w domu zmień go na „Prywatna”.
+CropAuto = Białe marginesy (automatycznie)
+CropManual = Wybierz obszar do zachowania
+CropManualHint = Narysuj ramkę wokół tego, co ma zostać.
+CropWhichPages = Przyciąć tylko tę stronę, czy wszystkie strony w tym samym miejscu?
+CropThisPage = Ta strona
+CropAllPages = Wszystkie strony
 """

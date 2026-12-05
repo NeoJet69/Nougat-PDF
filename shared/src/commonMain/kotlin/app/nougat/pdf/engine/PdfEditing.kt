@@ -92,6 +92,9 @@ interface EditableDoc {
     /** Rogne les marges blanches des pages [pages]. Renvoie le nombre de pages rognees. */
     fun cropMargins(pages: List<Int>): Int = 0
 
+    /** Rogne les pages [pages] au cadre [frame] (fractions de la page affichee). Renvoie le nombre de pages. */
+    fun cropTo(pages: List<Int>, frame: NormRect): Int = 0
+
     /** Redresse les pages [pages] un peu penchees (scans). Renvoie le nombre de pages redressees. */
     fun straighten(pages: List<Int>): Int = 0
 
