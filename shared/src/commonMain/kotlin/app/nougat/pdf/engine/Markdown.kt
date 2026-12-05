@@ -70,10 +70,31 @@ object PdfToMarkdown {
         }
     }
 
-    /** Les morceaux de Markdown d'une page, dans l'ordre de lecture. */
+    /**
+     * Les morceaux de Markdown d'une page, dans l'ordre de lecture : zone par zone (colonnes,
+     * encadres, voir [ReadingOrder]), de haut en bas dans chaque zone. Un paragraphe coupe en bas
+     * d'une colonne et repris en haut de la suivante est recolle.
+     */
     private fun page(page: PageLines, body: Float): List<Part> {
+        val out = ArrayList<Part>()
+        for (region in ReadingOrder.regions(page.blocks, page.width, page.height)) {
+            val inRegion = region.toHashSet()
+            region(PageLines(page.blocks.filter { it in inRegion }, page.width, page.height), body).forEachIndexed { k, part ->
+                val prev = out.lastOrNull()
+                if (k == 0 && prev != null && prev.plain && part.plain && continuesAcrossPages(prev.text, part.text)) {
+                    out[out.size - 1] = Part(prev.top, joinAcrossPages(prev.text, part.text), true)
+                } else {
+                    out.add(part)
+                }
+            }
+        }
+        return out
+    }
+
+    /** Les morceaux d'une zone sans colonnes, de haut en bas. */
+    private fun region(page: PageLines, body: Float): List<Part> {
         val h = page.height
-        // 1. Les lignes de la page (morceaux sur la meme ligne de base), de haut en bas.
+        // 1. Les lignes de la zone (morceaux sur la meme ligne de base), de haut en bas.
         val rows = ArrayList<MutableList<TextBlock>>()
         for (b in page.blocks.sortedBy { it.rect.bottom }) {
             val row = rows.lastOrNull()
@@ -83,7 +104,7 @@ object PdfToMarkdown {
         rows.forEach { r -> r.sortBy { it.rect.left } }
         // 2. Tableaux : au moins deux lignes de suite avec le meme nombre de cases (2 ou plus).
         val parts = ArrayList<Part>()
-        val loose = ArrayList<TextBlock>()
+        val loose = HashSet<TextBlock>()
         var i = 0
         while (i < rows.size) {
             val cells = rows[i].size
