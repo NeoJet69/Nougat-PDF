@@ -97,13 +97,13 @@ internal object Footnotes {
         val taken = HashSet<TextBlock>()
         for (b in small) {
             if (b in taken) continue
-            val raw = Scripts.plain(b.text).trim()
+            val raw = Formulas.inline(b.text).trim()
             if (LABEL_ONLY.matches(raw)) {
                 val next = small.filter { n ->
                     n !== b && n !in taken && n.rect.left >= b.rect.left && (n.rect.left - b.rect.right) * w < b.fontSize * 2f &&
                         n.rect.top < b.rect.bottom && n.rect.bottom > b.rect.top
                 }.minByOrNull { it.rect.left } ?: continue
-                starts.add(Start(label(raw), b, Scripts.plain(next.text).trim(), setOf(b, next)))
+                starts.add(Start(label(raw), b, Formulas.inline(next.text).trim(), setOf(b, next)))
                 taken.add(b)
                 taken.add(next)
             } else {
@@ -131,7 +131,7 @@ internal object Footnotes {
                 continue
             }
             val c = current ?: continue
-            val t = Scripts.plain(b.text).trim()
+            val t = Formulas.inline(b.text).trim()
             val sb = texts.getValue(c)
             if (sb.endsWith("-") && sb.length >= 2 && sb[sb.length - 2].isLetter() && t.firstOrNull()?.isLowerCase() == true) sb.setLength(sb.length - 1) else sb.append(' ')
             sb.append(t)

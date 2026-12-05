@@ -39,7 +39,8 @@ object PdfToMarkdown {
         val byPage = outline.groupBy { it.page }
         val logos = if (cleanup) Figures.repeated(pages.map { it.images }) else emptySet()
         for ((index, page) in pages.withIndex()) {
-            val kept = Scripts.attach(page.blocks.filter { it !in furniture }, page.width, page.height)
+            // Exposants colles a leur mot, puis formules en LaTeX (et « $ » du texte protege).
+            val kept = Scripts.attach(page.blocks.filter { it !in furniture }, page.width, page.height).map(Formulas::mark)
             val (blocks, pageNotes) = Footnotes.extract(kept, body, page.width, notes.size + 1)
             notes.addAll(pageNotes)
             val found = page(PageLines(blocks, page.width, page.height, page.images.filter { it.name !in logos }), body)
@@ -168,7 +169,7 @@ object PdfToMarkdown {
                 val table = rows.subList(i, j)
                 val md = StringBuilder()
                 table.forEachIndexed { k, row ->
-                    md.append("| ").append(row.joinToString(" | ") { escapeCell(Scripts.plain(it.text)) }).append(" |")
+                    md.append("| ").append(row.joinToString(" | ") { escapeCell(Formulas.inline(it.text)) }).append(" |")
                     if (k == 0) md.append("\n|").append(" --- |".repeat(cells))
                     if (k < table.size - 1) md.append('\n')
                 }
@@ -182,9 +183,10 @@ object PdfToMarkdown {
         // 3. Le reste en paragraphes : titres d'apres la taille, listes d'apres la puce.
         val ordered = page.blocks.filter { it in loose }
         for (p in Paragraphs.group(0, ordered, page.width, page.height)) {
-            val text = Scripts.plain(p.text).trim()
+            val (text, display) = Formulas.finish(p.text.trim())
             if (text.isEmpty() || NUMBER_ONLY.matches(text)) continue
             val md = when {
+                display -> text
                 p.fontSize >= body * 1.6f && text.length < 150 -> "# $text"
                 p.fontSize >= body * 1.3f && text.length < 150 -> "## $text"
                 (p.fontSize >= body * 1.12f || (p.bold && p.lines.size == 1)) && text.length < 120 -> "### $text"
@@ -193,7 +195,24 @@ object PdfToMarkdown {
             }
             parts.add(Part(p.rect.top, md, md === text))
         }
-        return parts.sortedBy { it.top }
+        return withEquationNumbers(parts.sortedBy { it.top }, page.height)
+    }
+
+    private val EQUATION_NUMBER = Regex("^\\(\\d{1,3}(\\.\\d{1,3})?[a-z]?\\)$")
+
+    /** Le numero « (3) » pose loin a droite d'une formule seule rejoint la formule. */
+    private fun withEquationNumbers(parts: List<Part>, h: Float): List<Part> {
+        val out = ArrayList<Part>()
+        for (p in parts) {
+            val formula = out.indexOfLast { it.text.startsWith("$$") && it.text.endsWith("$$") && !it.text.contains("\\qquad") && abs(it.top - p.top) * h < 6f }
+            if (EQUATION_NUMBER.matches(p.text) && formula >= 0) {
+                val f = out[formula]
+                out[formula] = Part(f.top, f.text.removeSuffix("$$") + " \\qquad " + p.text + "$$", false)
+            } else {
+                out.add(p)
+            }
+        }
+        return out
     }
 
     private fun escapeCell(s: String) = s.replace("|", "\\|").trim()
@@ -201,8 +220,11 @@ object PdfToMarkdown {
 
 // ---- Markdown vers PDF ---------------------------------------------------------------------------
 
-/** Un morceau de texte dans une police ; [note] : appel de note de bas de page ([^1]). */
-class MdSpan(val text: String, val font: FontKind, val note: String? = null)
+/**
+ * Un morceau de texte dans une police ; [note] : appel de note de bas de page ([^1]) ; [math] : formule
+ * en LaTeX ($...$).
+ */
+class MdSpan(val text: String, val font: FontKind, val note: String? = null, val math: String? = null)
 
 sealed interface MdBlock {
     class Heading(val level: Int, val spans: List<MdSpan>) : MdBlock
@@ -213,6 +235,8 @@ sealed interface MdBlock {
     class Table(val rows: List<List<List<MdSpan>>>) : MdBlock
     /** Image seule sur sa ligne : « ![texte](images/x.jpg) », suivie de sa legende en italique. */
     class Image(val src: String, val alt: String, val caption: List<MdSpan>) : MdBlock
+    /** Formule seule : « $$ ... $$ » (LaTeX). */
+    class Math(val latex: String) : MdBlock
     /** Note de bas de page : « [^label]: texte ». */
     class Footnote(val label: String, val spans: List<MdSpan>) : MdBlock
     data object Rule : MdBlock
@@ -225,6 +249,7 @@ object MarkdownParser {
     private val RULE = Regex("^\\s*([-*_])(\\s*\\1){2,}\\s*$")
     private val FOOTNOTE = Regex("^\\[\\^([^\\]\\s]{1,20})]:\\s*(.*)$")
     private val IMAGE = Regex("^\\s*!\\[([^\\]]*)]\\(([^)\\s]+)\\)\\s*$")
+    private val MATH_BLOCK = Regex("^\\s*\\$\\$(.*?)\\$\\$\\s*$")
     private val TABLE_SEPARATOR = Regex("^\\s*\\|?\\s*:?-{2,}:?\\s*(\\|\\s*:?-{2,}:?\\s*)*\\|?\\s*$")
 
     fun parse(text: String): List<MdBlock> {
@@ -251,6 +276,18 @@ object MarkdownParser {
                 }
                 line.isBlank() -> flush()
                 RULE.matches(line) -> { flush(); blocks.add(MdBlock.Rule) }
+                MATH_BLOCK.matches(line) -> { flush(); blocks.add(MdBlock.Math(MATH_BLOCK.find(line)!!.groupValues[1].trim())) }
+                line.trim() == "$$" || (line.trimStart().startsWith("$$") && !line.trimEnd().endsWith("$$")) -> {
+                    // Formule sur plusieurs lignes, jusqu'a la ligne qui finit par $$.
+                    flush()
+                    val math = StringBuilder(line.trim().removePrefix("$$"))
+                    while (i + 1 < lines.size) {
+                        val next = lines[++i]
+                        if (next.trimEnd().endsWith("$$")) { math.append(' ').append(next.trim().removeSuffix("$$")); break }
+                        math.append(' ').append(next.trim())
+                    }
+                    blocks.add(MdBlock.Math(math.toString().trim()))
+                }
                 IMAGE.matches(line) -> {
                     flush()
                     val m = IMAGE.find(line)!!
@@ -311,6 +348,19 @@ object MarkdownParser {
         return blocks
     }
 
+    /** La fin d'une formule $...$ commencee en [from] : un $ colle au texte, pas suivi d'un chiffre ; -1 sinon. */
+    private fun mathEnd(s: String, from: Int): Int {
+        var j = from
+        while (j < s.length) {
+            when {
+                s[j] == '\\' -> j++
+                s[j] == '$' -> return if (!s[j - 1].isWhitespace() && (j + 1 >= s.length || !s[j + 1].isDigit())) j else -1
+            }
+            j++
+        }
+        return -1
+    }
+
     private fun cells(line: String): List<List<MdSpan>> =
         line.trim().removePrefix("|").removeSuffix("|").split(Regex("(?<!\\\\)\\|")).map { inline(it.replace("\\|", "|").trim()) }
 
@@ -343,6 +393,14 @@ object MarkdownParser {
             val c = s[i]
             when {
                 c == '\\' && i + 1 < s.length -> { sb.append(s[i + 1]); i += 2; continue }
+                c == '$' && i + 1 < s.length && s[i + 1] != '$' && !s[i + 1].isWhitespace() && mathEnd(s, i + 1) > 0 -> {
+                    val end = mathEnd(s, i + 1)
+                    flush()
+                    val latex = s.substring(i + 1, end)
+                    spans.add(MdSpan(latex, FontKind.Mono, math = latex))
+                    i = end + 1
+                    continue
+                }
                 c == '[' && i + 2 < s.length && s[i + 1] == '^' && s.indexOf(']', i).let { it in i + 3..i + 22 } -> {
                     val end = s.indexOf(']', i)
                     val label = s.substring(i + 2, end)
@@ -479,6 +537,7 @@ object MarkdownLayout {
                     writeLines(block.spans.map { MdSpan(it.text, if (it.font == FontKind.Mono) FontKind.Mono else FontKind.Bold) }, size, 0f, INK, gapAfter = size * 0.4f)
                 }
                 is MdBlock.Paragraph -> writeLines(block.spans, BODY, 0f, INK)
+                is MdBlock.Math -> writeLines(listOf(MdSpan(block.latex, FontKind.Mono)), 10f, 24f, INK)
                 is MdBlock.Image -> if (block.caption.isNotEmpty()) {
                     writeLines(block.caption.map { MdSpan(it.text, FontKind.Italic) }, 10f, 0f, MUTED)
                 }

@@ -53,8 +53,11 @@ object EpubWriter {
         }
         chapters.forEachIndexed { i, ch ->
             val file = "chap${i + 1}.xhtml"
-            zip.add("OEBPS/$file", page(ch.title, lang, html(ch.blocks, images.keys.map(::imageFile).toSet())).encodeToByteArray())
-            manifest.append("    <item id=\"c${i + 1}\" href=\"$file\" media-type=\"application/xhtml+xml\"/>\n")
+            val body = html(ch.blocks, images.keys.map(::imageFile).toSet())
+            zip.add("OEBPS/$file", page(ch.title, lang, body).encodeToByteArray())
+            // Une page avec des formules doit le dire (MathML).
+            val props = if ("<math " in body) " properties=\"mathml\"" else ""
+            manifest.append("    <item id=\"c${i + 1}\" href=\"$file\" media-type=\"application/xhtml+xml\"$props/>\n")
             spine.append("    <itemref idref=\"c${i + 1}\"/>\n")
             nav.append("      <li><a href=\"$file\">${xml(ch.title)}</a></li>\n")
         }
@@ -152,6 +155,7 @@ $spine  </spine>
                 is MdBlock.Quote -> out.append("  <blockquote><p>").append(spans(b.spans)).append("</p></blockquote>\n")
                 is MdBlock.Code -> out.append("  <pre><code>").append(xml(b.lines.joinToString("\n"))).append("</code></pre>\n")
                 is MdBlock.Rule -> out.append("  <hr/>\n")
+                is MdBlock.Math -> out.append("  <div class=\"math\">").append(Formulas.mathml(b.latex, display = true)).append("</div>\n")
                 is MdBlock.Image -> {
                     val file = imageFile(b.src)
                     val caption = if (b.caption.isNotEmpty()) "<figcaption>" + spans(b.caption) + "</figcaption>" else ""
@@ -181,6 +185,7 @@ $spine  </spine>
 
     private fun spans(spans: List<MdSpan>): String = spans.joinToString("") { s ->
         val t = xml(s.text)
+        if (s.math != null) return@joinToString Formulas.mathml(s.math, display = false)
         if (s.note != null) return@joinToString "<a epub:type=\"noteref\" href=\"#fn-${xml(s.note)}\"><sup>${xml(s.note)}</sup></a>"
         when (s.font) {
             FontKind.Bold -> "<strong>$t</strong>"
@@ -227,6 +232,7 @@ blockquote { margin-left: 1.5em; font-style: italic; }
 .cover img { max-width: 100%; max-height: 100vh; }
 figure { margin: 1em 0; text-align: center; }
 figure img { max-width: 100%; }
+div.math { text-align: center; margin: 0.8em 0; }
 figcaption, p.caption { font-size: 0.9em; font-style: italic; text-align: center; }
 aside { font-size: 0.85em; border-top: 1px solid #ccc; margin-top: 1em; padding-top: 0.3em; }
 a[epub|type~="noteref"] { text-decoration: none; }

@@ -44,7 +44,7 @@ internal object Figures {
             val caption = caption(r, blocks.filter { it !in used && it !in taken }, h)
             taken.addAll(caption)
             used.addAll(taken)
-            out.add(Figure(img, caption.takeIf { it.isNotEmpty() }?.joinToString(" ") { Scripts.plain(it.text).trim() }, taken))
+            out.add(Figure(img, caption.takeIf { it.isNotEmpty() }?.joinToString(" ") { Formulas.inline(it.text).trim() }, taken))
         }
         return out
     }
@@ -54,7 +54,7 @@ internal object Figures {
         fun overlapsX(b: TextBlock) = b.rect.left < r.right && b.rect.right > r.left
         val near = blocks.filter { b ->
             val lh = (b.rect.bottom - b.rect.top).coerceAtLeast(2f / h)
-            overlapsX(b) && CAPTION.containsMatchIn(Scripts.plain(b.text).trim()) &&
+            overlapsX(b) && CAPTION.containsMatchIn(Formulas.inline(b.text).trim()) &&
                 ((b.rect.top >= r.bottom - lh * 0.5f && b.rect.top - r.bottom <= lh * 3f) || (b.rect.bottom <= r.top + lh * 0.5f && r.top - b.rect.bottom <= lh * 3f))
         }.minByOrNull { b -> minOf(abs(b.rect.top - r.bottom), abs(r.top - b.rect.bottom)) } ?: return emptyList()
         val lines = arrayListOf(near)

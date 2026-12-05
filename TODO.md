@@ -144,12 +144,20 @@
       « Page 3 sur 12 », chiffres romains), paragraphe coupé par un changement de page recollé
       (et mot coupé « exem- ple » ressoudé).
 - [x] Export en livre numérique EPUB 3 (un chapitre par grand titre, table des matières).
-- [ ] Encore chez PDF Craft, pas chez nous : formules mathématiques reconnues (LaTeX dans le
-      Markdown, MathML dans l'EPUB) ; images et figures gardées dans le Markdown et l'EPUB (avec leur
-      légende) ; notes de bas de page reliées à leur appel ; table des matières reprise des signets
-      du PDF ; couverture et auteur dans l'EPUB ; ordre de lecture des mises en page compliquées
-      (colonnes, encadrés) par un modèle de mise en page ; OCR des livres scannés par un modèle
-      d'IA (DeepSeek OCR, carte graphique) plutôt que Tesseract.
+- [x] Formules mathématiques : police mathématique ou symboles -> LaTeX dans le Markdown ($...$ et
+      $$...$$, exposants et indices, numéro d'équation), MathML dans l'EPUB. Pas encore : fractions
+      sur deux étages et matrices.
+- [x] Images et figures gardées à leur place (Markdown en ZIP avec un dossier images/, images dans
+      l'EPUB), avec leur légende ; fonds sous le texte et logos répétés laissés de côté.
+- [x] Notes de bas de page reliées à leur appel ([^1] dans le Markdown, notes en bulle dans l'EPUB) ;
+      exposants et indices gardés (m², CO₂).
+- [x] Titres et table des matières repris des signets du PDF ; couverture (première page), titre et
+      auteur dans l'EPUB.
+- [x] Ordre de lecture des colonnes et des encadrés (découpe de la page le long des grands blancs,
+      règle de mise en page et non modèle d'IA).
+- [ ] Encore chez PDF Craft : ordre de lecture et formules par un modèle d'IA de mise en page, OCR
+      des livres scannés par DeepSeek OCR (carte graphique) plutôt que Tesseract. Piste : passer la
+      page en image à l'IA choisie (clé de l'utilisateur) pour les formules d'un scan.
 
 ## Autres idées
 
