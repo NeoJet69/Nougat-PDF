@@ -68,11 +68,12 @@ compose.desktop {
                 dockName = "Nougat PDF"
                 appCategory = "public.app-category.productivity"
                 iconFile.set(project.file("icons/nougat.icns"))
+                // Sans icone propre aux documents : jpackage l'ajouterait apres la signature, et
+                // la signature Apple ne serait plus valable (« a sealed resource is missing »).
                 fileAssociation(
                     mimeType = "application/pdf",
                     extension = "pdf",
                     description = "Document PDF",
-                    iconFile = project.file("icons/nougat.icns"),
                 )
             }
             linux {

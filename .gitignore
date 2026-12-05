@@ -5,3 +5,11 @@ local.properties
 .idea/
 *.iml
 .DS_Store
+
+# Certificats et cles de signature (Apple, Android) : jamais dans le depot, qui est public.
+*.p12
+*.p8
+*.jks
+*.keystore
+*.cer
+*.certSigningRequest
