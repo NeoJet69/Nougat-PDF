@@ -151,7 +151,9 @@ jobs:
           cp fichiers/nougat-pdf-windows/exe/*.exe "sortie/Nougat-PDF-$VERSION.exe" 2>/dev/null || cp fichiers/nougat-pdf-windows/*.exe "sortie/Nougat-PDF-$VERSION.exe"
           cp fichiers/nougat-pdf-windows/msi/*.msi "sortie/Nougat-PDF-$VERSION.msi" 2>/dev/null || cp fichiers/nougat-pdf-windows/*.msi "sortie/Nougat-PDF-$VERSION.msi"
           ls -la sortie
+          # Liens directs vers chaque fichier : la version remplace __VERSION__ dans les notes.
+          sed "s/__VERSION__/$VERSION/g" .github/release-notes.md > notes.md
           gh release create "v$VERSION" sortie/* \
             --target "$GITHUB_SHA" \
             --title "Nougat PDF $VERSION" \
-            --notes-file .github/release-notes.md
+            --notes-file notes.md

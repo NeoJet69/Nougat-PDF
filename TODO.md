@@ -115,8 +115,8 @@
 - [ ] Norton bloque l'installateur non signé (erreur « Error writing to file », puis code 2932) :
       signaler le faux positif à Norton à chaque version, et à terme signer l'installateur
       (certificat de signature de code, à brancher dans la CI).
-- [ ] Lien direct vers chaque fichier dans les notes de version (le lien de la page GitHub
-      n'était pas cliquable chez Dylan).
+- [x] Lien direct vers chaque fichier dans les notes de version (la CI remplace __VERSION__ dans
+      .github/release-notes.md au moment de la release).
 
 ## Idées reprises de PDF Craft (oomol-lab/pdf-craft, MIT)
 

@@ -2,8 +2,8 @@
 
 ## Télécharger
 
-- **Android** : `Nougat-PDF-….apk`
-- **Windows** : `Nougat-PDF-….exe` (ou `.msi`)
+- **Android** : [Nougat-PDF-__VERSION__.apk](https://github.com/NeoJet69/Nougat-PDF/releases/download/v__VERSION__/Nougat-PDF-__VERSION__.apk)
+- **Windows** : [Nougat-PDF-__VERSION__.exe](https://github.com/NeoJet69/Nougat-PDF/releases/download/v__VERSION__/Nougat-PDF-__VERSION__.exe) (ou [.msi](https://github.com/NeoJet69/Nougat-PDF/releases/download/v__VERSION__/Nougat-PDF-__VERSION__.msi))
 
 ## Installer
 
@@ -13,8 +13,12 @@
 
 ## Nouveau
 
-- **Windows** : le scanner et la lecture à voix haute ne sont plus bloqués par certains antivirus (Norton). Ils passent maintenant par deux petits scripts écrits en clair, que chacun peut lire dans le dossier `Nougat PDF Scripts`.
-- Rappel de la 1.0.80 : bouton **Scanner** sur Windows, **déplacer des lignes** dans toutes les directions et changer leur taille, sans chevauchement.
+- **Notes vocales** : une réunion ou un appel est transcrit phrase par phrase, avec qui parle, puis devient un PDF (résumé, décisions et tâches avec l'IA si vous voulez).
+- **Filigrane** (texte, image ou page d'un PDF, comme un papier à en-tête) et **protection** avec droits : interdire la copie ou la modification, autoriser l'impression.
+- **OCR d'une zone** : entourez une partie de la page, le texte est reconnu, à copier ou à poser sur la page.
+- **Annoter** : clic droit (ou appui long) sur une annotation pour la copier, couper, dupliquer, effacer ; on la déplace et on change sa taille à la souris.
+- **Windows** : le scanner prend tout le chargeur de feuilles en une fois ; l'échange Wi-Fi avec le téléphone a un bouton « Autoriser dans le pare-feu ».
+- **Export EPUB** et Markdown plus propre (en-têtes, pieds de page et numéros de page retirés, phrases recollées entre les pages).
 
 Si votre antivirus bloque l'installation (fichier récent et non signé), ajoutez le dossier `%LOCALAPPDATA%\Nougat PDF` à ses exclusions, puis relancez l'installateur.
 
