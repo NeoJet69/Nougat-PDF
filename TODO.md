@@ -65,7 +65,8 @@
       télécharge le fichier directement dans l'app, et « Envoyer au PC » du document ouvert.
 - [ ] Censurer sur les scans : le texte est bien trouvé, mais les barres ne cachent pas bien
       (placement ou taille des barres sur l'image à revoir).
-- [ ] Sélectionner du texte en mode Lire, à la souris ou au doigt, pour le copier directement.
+- [x] Sélectionner du texte en mode Lire : glisser à la souris, ou appui long puis glisser au doigt ;
+      les lignes choisies sont surlignées et copiées au lâcher (ligne par ligne, pas lettre par lettre).
 - [x] Déplacer (et redimensionner) les rectangles Masquer et les annotations après les avoir posés :
       appui long ou clic droit pour la choisir, glisser pour déplacer, coin bas droit pour la taille.
 - [ ] Même chose pour les barres de censure pendant la vérification (avant « Confirmer »).

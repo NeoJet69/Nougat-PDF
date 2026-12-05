@@ -1,6 +1,16 @@
 package app.nougat.pdf.ui
 
 import androidx.compose.foundation.Canvas
+import app.nougat.pdf.engine.ZoneText
+import app.nougat.pdf.engine.TextBlock
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import kotlin.math.roundToInt
 import app.nougat.pdf.viewer.DocumentSession
 import androidx.compose.ui.graphics.ImageBitmap
@@ -174,4 +184,73 @@ fun StraightenDialog(state: ViewerState, session: DocumentSession, page: Int) {
         },
         dismissButton = { TextButton(onClick = { state.manualStraightenPage = null }) { Text(tr(Str.Cancel)) } },
     )
+}
+
+/**
+ * Mode Lire : selectionner du texte pour le copier. Souris : glisser. Doigt : appui long, puis
+ * glisser. Les lignes choisies sont surlignees et copiees au lacher ; un toucher efface.
+ */
+@Composable
+fun TextSelectOverlay(state: ViewerState, session: DocumentSession, page: Int) {
+    var selected by remember(page, session) { mutableStateOf<List<TextBlock>>(emptyList()) }
+    val scope = rememberCoroutineScope()
+    val highlight = Color(0x553B82F6)
+    Canvas(
+        Modifier.fillMaxSize().pointerInput(page, session) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                if (selected.isNotEmpty()) selected = emptyList()
+                val mouse = down.type == PointerType.Mouse
+                if (mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+                // Souris : il faut bouger un peu ; doigt : appui long (sinon la page defile normalement).
+                val started: PointerInputChange? = if (mouse) {
+                    var moved: PointerInputChange? = null
+                    while (moved == null) {
+                        val e = awaitPointerEvent()
+                        val c = e.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                        if (!c.pressed) return@awaitEachGesture
+                        if ((c.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = c
+                    }
+                    moved
+                } else {
+                    awaitLongPressOrCancellation(down.id)
+                }
+                if (started == null) return@awaitEachGesture
+                started.consume()
+                val w = size.width.toFloat()
+                val h = size.height.toFloat()
+                val from = down.position
+                var blocks: List<TextBlock>? = null
+                scope.launch { blocks = runCatching { session.textBlocks(page) }.getOrDefault(emptyList()) }
+                fun update(to: Offset) {
+                    val b = blocks ?: return
+                    selected = ZoneText.selectBetween(b, from.x / w, from.y / h, to.x / w, to.y / h)
+                }
+                update(started.position)
+                var last = started.position
+                while (true) {
+                    val e = awaitPointerEvent()
+                    val c = e.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!c.pressed) break
+                    c.consume()
+                    last = c.position
+                    update(last)
+                }
+                update(last)
+                val text = ZoneText.joined(selected)
+                if (text.isNotBlank()) {
+                    state.files.copyText(text)
+                    state.showToast(tr(Str.ZoneOcrCopied))
+                }
+            }
+        },
+    ) {
+        for (b in selected) {
+            drawRect(
+                highlight,
+                topLeft = Offset(b.rect.left * size.width, b.rect.top * size.height),
+                size = Size((b.rect.right - b.rect.left) * size.width, (b.rect.bottom - b.rect.top) * size.height),
+            )
+        }
+    }
 }

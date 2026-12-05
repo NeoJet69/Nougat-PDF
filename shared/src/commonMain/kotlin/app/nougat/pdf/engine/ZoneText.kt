@@ -25,6 +25,43 @@ object ZoneText {
         return rows.joinToString("\n") { r -> r.sortedBy { it.rect.left }.joinToString(" ") { it.text.trim() } }.trim()
     }
 
+    /** Les lignes [blocks] dans l'ordre de lecture : rangees de haut en bas, puis de gauche a droite. */
+    fun readingOrder(blocks: List<TextBlock>): List<TextBlock> {
+        val rows = ArrayList<MutableList<TextBlock>>()
+        for (b in blocks.filter { it.text.isNotBlank() }.sortedBy { it.rect.bottom }) {
+            val row = rows.lastOrNull()
+            val h = (b.rect.bottom - b.rect.top).coerceAtLeast(0.001f)
+            if (row != null && abs(row.first().rect.bottom - b.rect.bottom) <= h * 0.4f) row.add(b) else rows.add(mutableListOf(b))
+        }
+        return rows.flatMap { r -> r.sortedBy { it.rect.left } }
+    }
+
+    /**
+     * Selection de texte en mode Lire : les lignes entre le point de depart et le point d'arrivee
+     * (fractions de la page), dans l'ordre de lecture, comme une selection dans un traitement de texte.
+     */
+    fun selectBetween(blocks: List<TextBlock>, fromX: Float, fromY: Float, toX: Float, toY: Float): List<TextBlock> {
+        val ordered = readingOrder(blocks)
+        if (ordered.isEmpty()) return emptyList()
+        fun nearest(x: Float, y: Float): Int = ordered.indices.minBy { i ->
+            val r = ordered[i].rect
+            val dx = if (x < r.left) r.left - x else if (x > r.right) x - r.right else 0f
+            val dy = if (y < r.top) r.top - y else if (y > r.bottom) y - r.bottom else 0f
+            // Une ligne voisine en hauteur compte plus qu'une ligne voisine en largeur.
+            dx * 0.3f + dy * 3f
+        }
+        val a = nearest(fromX, fromY)
+        val b = nearest(toX, toY)
+        return ordered.subList(minOf(a, b), maxOf(a, b) + 1)
+    }
+
+    /** Le texte des lignes choisies, une rangee par ligne. */
+    fun joined(selected: List<TextBlock>): String {
+        if (selected.isEmpty()) return ""
+        val zone = NormRect(-1f, -1f, 2f, 2f)
+        return fromBlocks(selected, zone)
+    }
+
     /** Largeur de rendu (pixels) pour lire une page de [widthPts] points a environ 300 dpi. */
     fun renderWidth(widthPts: Float): Int = (widthPts / 72f * 300f).roundToInt().coerceIn(600, 4200)
 

@@ -1088,6 +1088,8 @@ private fun PageView(
             // Traduction : posee sur la page (en mode Lire), la page s'affiche donc on la traduit.
             LaunchedEffect(session, state.translation.settings) { state.translation.want(session, index) }
             TranslationOverlay(state, session, index, pageSize, image)
+        } else if (state.tools.mode == DockMode.Read && !state.tools.editing) {
+            TextSelectOverlay(state, session, index)
         }
     }
 }
