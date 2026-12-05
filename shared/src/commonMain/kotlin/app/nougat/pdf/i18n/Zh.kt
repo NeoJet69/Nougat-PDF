@@ -748,4 +748,13 @@ ExpenseColCurrency = 货币
 ExpenseSum = 合计
 ExpenseCheck = 金额为自动识别：请对照后续页面中的小票核对。
 ExpenseNoText = 未找到金额。请每页放一张小票（照片或扫描件），若是图片请先识别文字（OCR）。
+PcReceive = 从电脑接收
+PcReceiveHint = 扫描电脑上 Nougat 的二维码（同一 Wi-Fi）：电脑上打开的文档会在这里打开。
+PcSend = 发送到电脑（二维码）
+PcReceiving = 正在从电脑下载…
+PcSending = 正在发送到电脑…
+PcSent = 已发送：文件在电脑的“下载”文件夹中。
+PcNoDocument = 电脑上的 Nougat 没有打开任何文档。请打开一个后重试。
+PcUnreachable = 电脑没有响应。请确认“与手机交换”窗口已打开、两台设备连接同一 Wi-Fi，并检查电脑防火墙。
+PcLinkWrong = 此二维码并非来自本地网络中电脑上的 Nougat。
 """

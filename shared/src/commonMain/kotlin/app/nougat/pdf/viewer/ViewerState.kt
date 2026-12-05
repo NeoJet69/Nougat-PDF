@@ -1315,6 +1315,56 @@ class ViewerState(
     }
 
     /** Ouvre un PDF recu du telephone (il est deja enregistre dans Telechargements). */
+    /** Le telephone sait lire le code QR affiche par Nougat sur le PC. */
+    val canReachPc: Boolean get() = files.canScanQr
+
+    /** Lit le code QR du PC ; l'adresse de base, ou null (message deja montre). */
+    private suspend fun scanPcLink(): String? {
+        val raw = files.scanQrCode() ?: return null
+        val base = PcLink.parse(raw)
+        if (base == null) errorMessage = tr(Str.PcLinkWrong)
+        return base
+    }
+
+    /** Ouvre sur le telephone le document ouvert dans Nougat sur le PC. */
+    fun receiveFromPc() = runAfterConfirm {
+        scope.launch {
+            val base = scanPcLink() ?: return@launch
+            busyMessage = tr(Str.PcReceiving)
+            val file = try {
+                files.downloadFromPc(base)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                errorMessage = tr(Str.PcUnreachable)
+                return@launch
+            } finally {
+                busyMessage = null
+            }
+            if (file == null) errorMessage = tr(Str.PcNoDocument) else open(file.path, file.name)
+        }
+    }
+
+    /** Envoie le document ouvert au PC (dossier Telechargements). */
+    fun sendToPc() {
+        scope.launch {
+            if (!commitMarks()) return@launch
+            val s = session ?: return@launch
+            val base = scanPcLink() ?: return@launch
+            busyMessage = tr(Str.PcSending)
+            val ok = try {
+                files.uploadToPc(base, s.path, s.name)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                false
+            } finally {
+                busyMessage = null
+            }
+            if (ok) toast = tr(Str.PcSent) else errorMessage = tr(Str.PcUnreachable)
+        }
+    }
+
     fun openReceived(file: ReceivedFile) {
         closeTransfer()
         runAfterConfirm { open(file.path, file.name) }

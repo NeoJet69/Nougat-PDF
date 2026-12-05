@@ -748,4 +748,13 @@ ExpenseColCurrency = Valuta
 ExpenseSum = Totaal
 ExpenseCheck = Automatisch gelezen bedragen: controleer ze met de bonnen op de volgende pagina's.
 ExpenseNoText = Geen bedrag gevonden. Zet één bon per pagina (foto of scan) en laat bij een afbeelding eerst de tekst herkennen (OCR).
+PcReceive = Ontvangen van de pc
+PcReceiveHint = Scan de Nougat-QR-code op de computer (zelfde wifi): het document dat op de pc open is, opent hier.
+PcSend = Naar de pc sturen (QR-code)
+PcReceiving = Downloaden van de pc…
+PcSending = Versturen naar de pc…
+PcSent = Verstuurd: het bestand staat in de map Downloads van de pc.
+PcNoDocument = Er is geen document open in Nougat op de pc. Open er een en probeer het opnieuw.
+PcUnreachable = De pc antwoordt niet. Controleer of het venster "Uitwisselen met de telefoon" open is, of beide apparaten op dezelfde wifi zitten, en de firewall van de pc.
+PcLinkWrong = Deze QR-code komt niet van Nougat op een computer in het lokale netwerk.
 """

@@ -749,4 +749,13 @@ ExpenseColCurrency = Währung
 ExpenseSum = Gesamt
 ExpenseCheck = Automatisch gelesene Beträge: Prüfen Sie sie mit den Belegen auf den folgenden Seiten.
 ExpenseNoText = Kein Betrag gefunden. Legen Sie einen Beleg pro Seite an (Foto oder Scan) und lassen Sie bei einem Bild zuerst den Text erkennen (OCR).
+PcReceive = Vom PC empfangen
+PcReceiveHint = Scannen Sie den Nougat-QR-Code am Computer (gleiches WLAN): Das am PC geöffnete Dokument öffnet sich hier.
+PcSend = An den PC senden (QR-Code)
+PcReceiving = Download vom PC…
+PcSending = Senden an den PC…
+PcSent = Gesendet: Die Datei liegt im Ordner Downloads des PCs.
+PcNoDocument = In Nougat auf dem PC ist kein Dokument geöffnet. Öffnen Sie eines und versuchen Sie es erneut.
+PcUnreachable = Der PC antwortet nicht. Prüfen Sie, ob das Fenster „Mit dem Telefon austauschen“ offen ist, ob beide Geräte im selben WLAN sind, und die Firewall des PCs.
+PcLinkWrong = Dieser QR-Code stammt nicht von Nougat auf einem Computer im lokalen Netzwerk.
 """

@@ -748,4 +748,13 @@ ExpenseColCurrency = Valuta
 ExpenseSum = Totalt
 ExpenseCheck = Belopp lästa automatiskt: kontrollera dem mot kvittona på följande sidor.
 ExpenseNoText = Inget belopp hittades. Lägg ett kvitto per sida (foto eller skanning) och känn igen texten först för en bild (OCR).
+PcReceive = Ta emot från datorn
+PcReceiveHint = Skanna Nougats QR-kod på datorn (samma wifi): dokumentet som är öppet på datorn öppnas här.
+PcSend = Skicka till datorn (QR-kod)
+PcReceiving = Hämtar från datorn…
+PcSending = Skickar till datorn…
+PcSent = Skickat: filen finns i mappen Hämtade filer på datorn.
+PcNoDocument = Inget dokument är öppet i Nougat på datorn. Öppna ett och försök igen.
+PcUnreachable = Datorn svarar inte. Kontrollera att fönstret "Utbyt med telefonen" är öppet, att båda enheterna är på samma wifi, och datorns brandvägg.
+PcLinkWrong = Den här QR-koden kommer inte från Nougat på en dator i det lokala nätverket.
 """

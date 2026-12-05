@@ -61,8 +61,9 @@
       branché apparaît comme un appareil MTP ; Nougat sur Windows le détecte (API Windows Portable
       Devices) et liste ses PDF et photos à importer, ou y copie le document ouvert. À éviter : le
       « débogage USB » (adb), trop technique pour les utilisateurs.
-- [ ] Android : bouton « Recevoir du PC » avec la caméra dans Nougat (scanner le QR code du PC) qui
-      télécharge le fichier directement dans l'app, et « Envoyer au PC » du document ouvert.
+- [x] Android : carte « Recevoir du PC » (lecteur de QR de Google Play services, sans permission
+      caméra) qui ouvre dans l'app le document ouvert sur le PC, et « Envoyer au PC » (menu ⋮). Seuls
+      les liens Nougat vers une adresse du réseau local sont acceptés. À tester sur le OnePlus.
 - [x] Censurer sur les scans : les barres débordent maintenant d'un tiers de la hauteur des lettres
       (le texte reconnu ne tombe pas pile sur l'image), et on peut les corriger à la main. À vérifier
       sur un vrai scan.

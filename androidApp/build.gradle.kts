@@ -112,6 +112,8 @@ dependencies {
     implementation(project(":shared"))
     // Scanner de documents de Google (le meme que dans ArtisanGo), fourni par Google Play services.
     implementation(libs.mlkit.document.scanner)
+    // Lecteur de codes QR de Google Play services : pas de permission camera dans l'app.
+    implementation(libs.play.code.scanner)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel)
     coreLibraryDesugaring(libs.desugar.jdk.libs)

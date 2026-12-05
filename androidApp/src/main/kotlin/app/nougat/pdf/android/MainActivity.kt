@@ -25,6 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import app.nougat.pdf.ui.NougatApp
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -168,6 +171,14 @@ class MainActivity : ComponentActivity(), ActivityHost {
     override fun requestMicrophone(onResult: (Boolean) -> Unit) {
         micCallback = onResult
         micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+    }
+
+    override fun scanQrCode(onResult: (String?) -> Unit) {
+        val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+        GmsBarcodeScanning.getClient(this, options).startScan()
+            .addOnSuccessListener { onResult(it.rawValue) }
+            .addOnCanceledListener { onResult(null) }
+            .addOnFailureListener { onResult(null) }
     }
 
     override fun createBinaryDocument(suggestedName: String, mime: String, onResult: (Uri?) -> Unit) {

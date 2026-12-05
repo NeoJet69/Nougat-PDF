@@ -22,6 +22,9 @@ interface ActivityHost {
     /** Demande la permission du micro ; [onResult] recoit vrai si elle est accordee. */
     fun requestMicrophone(onResult: (Boolean) -> Unit)
 
+    /** Lire un code QR (lecteur de Google Play services) ; null si annule. */
+    fun scanQrCode(onResult: (String?) -> Unit)
+
     /** Choisir ou creer un fichier d'un autre type ([mime] : EPUB, CSV...). */
     fun createBinaryDocument(suggestedName: String, mime: String, onResult: (Uri?) -> Unit)
 
@@ -86,6 +89,23 @@ class AndroidFiles(private val app: Application) : PlatformFiles {
         if (granted) return true
         val h = host ?: return false
         return suspendCancellableCoroutine { cont -> h.requestMicrophone { cont.resume(it) } }
+    }
+
+    override val canScanQr: Boolean = true
+
+    override suspend fun scanQrCode(): String? {
+        val h = host ?: return null
+        return suspendCancellableCoroutine { cont -> h.scanQrCode { cont.resume(it) } }
+    }
+
+    override suspend fun downloadFromPc(base: String): SavedFile? = withContext(Dispatchers.IO) {
+        openedDir.listFiles()?.filter { it.name.startsWith("pc-") && it.lastModified() < System.currentTimeMillis() - 60_000 }?.forEach { it.delete() }
+        app.nougat.pdf.viewer.PcTransferClient.download(base, openedDir)?.let { (file, name) -> SavedFile(file.absolutePath, name, file.absolutePath) }
+    }
+
+    override suspend fun uploadToPc(base: String, path: String, name: String): Boolean = withContext(Dispatchers.IO) {
+        val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").let { if (it.lowercase().endsWith(".pdf")) it else "$it.pdf" }
+        app.nougat.pdf.viewer.PcTransferClient.upload(base, File(path), safe)
     }
 
     override suspend fun saveBytes(bytes: ByteArray, suggestedName: String, mime: String): SavedFile? {

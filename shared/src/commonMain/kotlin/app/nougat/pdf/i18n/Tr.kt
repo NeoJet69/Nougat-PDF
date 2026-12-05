@@ -748,4 +748,13 @@ ExpenseColCurrency = Para birimi
 ExpenseSum = Toplam
 ExpenseCheck = Tutarlar otomatik okundu: sonraki sayfalardaki fişlerle kontrol edin.
 ExpenseNoText = Tutar bulunamadı. Sayfa başına bir fiş koyun (fotoğraf veya tarama) ve görüntü için önce metni tanıyın (OCR).
+PcReceive = PC'den al
+PcReceiveHint = Bilgisayardaki Nougat QR kodunu tarayın (aynı Wi-Fi): PC'de açık belge burada açılır.
+PcSend = PC'ye gönder (QR kodu)
+PcReceiving = PC'den indiriliyor…
+PcSending = PC'ye gönderiliyor…
+PcSent = Gönderildi: dosya PC'nin İndirilenler klasöründe.
+PcNoDocument = PC'deki Nougat'ta açık belge yok. Bir belge açıp yeniden deneyin.
+PcUnreachable = PC yanıt vermiyor. "Telefonla paylaş" penceresinin açık olduğunu, iki cihazın aynı Wi-Fi'da olduğunu ve PC'nin güvenlik duvarını kontrol edin.
+PcLinkWrong = Bu QR kodu yerel ağdaki bir bilgisayarda çalışan Nougat'tan gelmiyor.
 """

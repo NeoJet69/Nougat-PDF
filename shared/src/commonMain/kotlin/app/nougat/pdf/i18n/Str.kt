@@ -112,4 +112,5 @@ enum class Str {
     TranslateWithAi, TranslateAiDesc, TranslateNeedAiKey,
     StraightenAuto, StraightenManual, StraightenAngle, StraightenHint,
     ExpenseReport, ExpenseWorking, ExpenseTitle, ExpenseSubtitle, ExpenseColPage, ExpenseColMerchant, ExpenseColDate, ExpenseColTotal, ExpenseColVat, ExpenseColRate, ExpenseColCurrency, ExpenseSum, ExpenseCheck, ExpenseNoText,
+    PcReceive, PcReceiveHint, PcSend, PcReceiving, PcSending, PcSent, PcNoDocument, PcUnreachable, PcLinkWrong,
 }

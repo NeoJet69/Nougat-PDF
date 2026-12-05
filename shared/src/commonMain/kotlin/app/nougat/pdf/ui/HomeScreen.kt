@@ -123,9 +123,12 @@ fun HomeScreen(
             fun FromPhone(modifier: Modifier) =
                 CreateCard(NougatIcons.Phone, tr(Str.TransferHome), tr(Str.TransferHomeHint), modifier, onClick = state::openTransfer)
             @Composable
+            fun FromPc(modifier: Modifier) =
+                CreateCard(NougatIcons.Phone, tr(Str.PcReceive), tr(Str.PcReceiveHint), modifier, onClick = state::receiveFromPc)
+            @Composable
             fun Voice(modifier: Modifier) =
                 CreateCard(NougatIcons.Mic, tr(Str.VoiceNotes), tr(Str.VoiceNotesHint), modifier, onClick = state::openVoiceNotes)
-            val cards = 3 + (if (state.canScan) 1 else 0) + (if (state.canTransfer) 1 else 0) + (if (state.canVoiceNotes) 1 else 0)
+            val cards = 3 + (if (state.canScan) 1 else 0) + (if (state.canTransfer) 1 else 0) + (if (state.canReachPc) 1 else 0) + (if (state.canVoiceNotes) 1 else 0)
             if (compact) {
                 Column(Modifier.widthIn(max = 620.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (state.canScan) Scan(Modifier.fillMaxWidth())
@@ -133,6 +136,7 @@ fun HomeScreen(
                     Blank(Modifier.fillMaxWidth())
                     FromMarkdown(Modifier.fillMaxWidth())
                     if (state.canTransfer) FromPhone(Modifier.fillMaxWidth())
+                    if (state.canReachPc) FromPc(Modifier.fillMaxWidth())
                     if (state.canVoiceNotes) Voice(Modifier.fillMaxWidth())
                 }
             } else {
@@ -142,6 +146,7 @@ fun HomeScreen(
                     Blank(Modifier.weight(1f))
                     FromMarkdown(Modifier.weight(1f))
                     if (state.canTransfer) FromPhone(Modifier.weight(1f))
+                    if (state.canReachPc) FromPc(Modifier.weight(1f))
                     if (state.canVoiceNotes) Voice(Modifier.weight(1f))
                 }
             }

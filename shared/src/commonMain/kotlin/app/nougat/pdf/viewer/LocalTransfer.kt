@@ -73,3 +73,23 @@ class TransferState {
         firewallBusy = false
     }
 }
+
+/** Le lien du code QR affiche par Nougat sur le PC (« http://192.168.1.20:54193/jeton/ »). */
+object PcLink {
+    private val LINK = Regex("""^http://(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):(\d{2,5})/([A-Za-z0-9_-]{8,})/?$""")
+
+    /**
+     * L'adresse de base (avec « / » a la fin), ou null si ce n'est pas un lien de Nougat vers un
+     * ordinateur du reseau local (192.168.x.x, 10.x.x.x, 172.16-31.x.x) : rien d'autre n'est appele.
+     */
+    fun parse(raw: String?): String? {
+        val m = LINK.matchEntire(raw?.trim() ?: return null) ?: return null
+        val ip = (1..4).map { m.groupValues[it].toInt() }
+        if (ip.any { it > 255 }) return null
+        val private = ip[0] == 10 || (ip[0] == 192 && ip[1] == 168) || (ip[0] == 172 && ip[1] in 16..31)
+        if (!private) return null
+        val port = m.groupValues[5].toInt()
+        if (port !in 1024..65535) return null
+        return "http://${ip.joinToString(".")}:$port/${m.groupValues[6]}/"
+    }
+}

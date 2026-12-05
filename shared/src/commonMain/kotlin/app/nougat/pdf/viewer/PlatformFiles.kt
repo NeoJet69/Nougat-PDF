@@ -53,6 +53,16 @@ interface PlatformFiles {
     /** Demande la permission du micro (Android) ; vrai si elle est accordee. */
     suspend fun requestMicrophone(): Boolean = true
 
+    /** Lire un code QR avec la camera (Android) ; null si annule ou indisponible. */
+    val canScanQr: Boolean get() = false
+    suspend fun scanQrCode(): String? = null
+
+    /** Telecharge le document ouvert sur le PC (adresse [base] du code QR) ; null si rien. */
+    suspend fun downloadFromPc(base: String): SavedFile? = null
+
+    /** Envoie le fichier [path] au PC (adresse [base] du code QR). */
+    suspend fun uploadToPc(base: String, path: String, name: String): Boolean = false
+
     /** Enregistre des octets ([mime] : type du fichier, ex. « application/epub+zip ») ou l'utilisateur choisit. */
     suspend fun saveBytes(bytes: ByteArray, suggestedName: String, mime: String): SavedFile? = null
 
