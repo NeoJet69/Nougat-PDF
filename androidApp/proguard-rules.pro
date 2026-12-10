@@ -23,6 +23,13 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 -dontwarn okhttp3.internal.platform.**
+# Générateur de schémas JSON du SDK (sorties structurées, non utilisé) : classes Java 8 absentes d'Android.
+-dontwarn com.github.victools.**
+-dontwarn java.lang.reflect.AnnotatedType
+-dontwarn java.lang.reflect.AnnotatedParameterizedType
+-dontwarn java.lang.reflect.AnnotatedArrayType
+-dontwarn java.lang.reflect.AnnotatedTypeVariable
+-dontwarn java.lang.reflect.AnnotatedWildcardType
 
 # PdfBox-Android (polices, filtres, chiffrement) et décodeur JPEG 2000.
 -keep class com.tom_roush.** { *; }
