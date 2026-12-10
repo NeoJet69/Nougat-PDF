@@ -765,4 +765,10 @@ ToolsFill = Rellenar y medir
 ToolsSecurity = Confidencialidad
 ExportMarkdownAi = Markdown con IA (escaneos y fórmulas)
 SignRotate = Para más espacio, gire el teléfono en horizontal.
+VoiceDownloadLanguage = Descargar el idioma
+VoiceDownloadStarted = Descarga del idioma iniciada. Inténtelo de nuevo en un minuto.
+VoiceOnlineNote = Idioma no descargado: el reconocimiento usa Internet (Google).
+NanoAvailable = Gemini Nano (la IA del teléfono): disponible en este teléfono.
+NanoDownloadable = Gemini Nano (la IA del teléfono): compatible, pero Android aún debe descargarlo.
+NanoUnavailable = Gemini Nano (la IA del teléfono): este teléfono no lo admite. Estas funciones sirven sin IA, o con su propia clave de una IA en línea.
 """

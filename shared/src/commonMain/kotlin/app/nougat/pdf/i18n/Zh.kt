@@ -765,4 +765,10 @@ ToolsFill = 填写和测量
 ToolsSecurity = 保密
 ExportMarkdownAi = 用 AI 导出 Markdown（扫描件和公式）
 SignRotate = 想要更大的空间，请横向持握手机。
+VoiceDownloadLanguage = 下载语言
+VoiceDownloadStarted = 语言下载已开始，请一分钟后重试。
+VoiceOnlineNote = 语言尚未下载：识别将通过互联网进行（Google）。
+NanoAvailable = Gemini Nano（手机上的 AI）：此手机可用。
+NanoDownloadable = Gemini Nano（手机上的 AI）：已支持，但 Android 还需要下载。
+NanoUnavailable = Gemini Nano（手机上的 AI）：此手机不支持。相关功能可不用 AI，或用您自己的在线 AI 密钥。
 """

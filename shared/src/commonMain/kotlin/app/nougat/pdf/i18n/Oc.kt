@@ -766,4 +766,10 @@ ToolsFill = Remplir et mesurer
 ToolsSecurity = Confidentialité
 ExportMarkdownAi = Markdown amb l'IA (escanatges e formulas)
 SignRotate = Per mai de plaça, virar lo telefòn en orizontal.
+VoiceDownloadLanguage = Telecargar la lenga
+VoiceDownloadStarted = Telecargament de la lenga lançat. Tornatz ensajar d'aquí una minuta.
+VoiceOnlineNote = Lenga pas telecargada : la reconeissença passa per Internet (Google).
+NanoAvailable = Gemini Nano (l'IA del telefòn) : disponible sus aqueste telefòn.
+NanoDownloadable = Gemini Nano (l'IA del telefòn) : suportat, mas Android lo deu encara telecargar.
+NanoUnavailable = Gemini Nano (l'IA del telefòn) : aqueste telefòn lo suporta pas. Las foncions van sens IA, o amb vòstra clau d'una IA en linha.
 """

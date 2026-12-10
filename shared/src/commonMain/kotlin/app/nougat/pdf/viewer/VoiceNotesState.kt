@@ -26,6 +26,9 @@ class VoiceNotesState {
     var summarize by mutableStateOf(true)
     var warning: String? by mutableStateOf(null)
 
+    /** La langue de reconnaissance manque : proposer de la telecharger. */
+    var languageMissing by mutableStateOf(false)
+
     fun reset(defaultTitle: String, names: List<String>) {
         recording = false
         speaker = 0
@@ -36,5 +39,6 @@ class VoiceNotesState {
         elapsed = 0
         title = defaultTitle
         warning = null
+        languageMissing = false
     }
 }

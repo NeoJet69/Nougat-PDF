@@ -766,4 +766,10 @@ ToolsFill = Remplir et mesurer
 ToolsSecurity = Confidentialité
 ExportMarkdownAi = Markdown gant an IA (skanadennoù ha formulennoù)
 SignRotate = Evit kaout muioc'h a blas, troit ho pellgomz a-led.
+VoiceDownloadLanguage = Pellgargañ ar yezh
+VoiceDownloadStarted = Kroget eo ar pellgargadur. Klaskit en-dro a-benn ur vunutenn.
+VoiceOnlineNote = N'eo ket bet pellgarget ar yezh : tremen a ra an anaout dre Internet (Google).
+NanoAvailable = Gemini Nano (IA ar pellgomzer) : hegerz war ar pellgomzer-mañ.
+NanoDownloadable = Gemini Nano (IA ar pellgomzer) : skoret eo, met Android a rank e pellgargañ c'hoazh.
+NanoUnavailable = Gemini Nano (IA ar pellgomzer) : n'eo ket skoret gant ar pellgomzer-mañ. Mont a ra an arc'hwelioù hep IA, pe gant ho kleud evit un IA enlinenn.
 """

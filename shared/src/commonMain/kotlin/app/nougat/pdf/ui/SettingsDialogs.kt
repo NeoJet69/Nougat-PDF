@@ -219,6 +219,8 @@ fun OcrDialog(state: app.nougat.pdf.viewer.ViewerState, onDismiss: () -> Unit) {
                 if (state.deviceAi != DeviceAiStatus.Unavailable) {
                     val label = tr(Str.OcrAi) + if (state.deviceAi == DeviceAiStatus.Available) "" else " " + tr(Str.OcrAiDownload)
                     CheckRow(label, ai) { ai = it }
+                } else {
+                    DeviceAiNote(state)
                 }
                 Text(tr(Str.OcrLanguages), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

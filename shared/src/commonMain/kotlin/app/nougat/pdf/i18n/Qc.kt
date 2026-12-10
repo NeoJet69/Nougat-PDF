@@ -766,4 +766,10 @@ ToolsFill = Remplir et mesurer
 ToolsSecurity = Confidentialité
 ExportMarkdownAi = Markdown avec l'IA (numérisations pis formules)
 SignRotate = Pour plus de place, tourne le cellulaire à l'horizontale.
+VoiceDownloadLanguage = Télécharger la langue
+VoiceDownloadStarted = Téléchargement de la langue lancé. Réessaye dans une minute.
+VoiceOnlineNote = Langue pas téléchargée : la reconnaissance passe par Internet (Google).
+NanoAvailable = Gemini Nano (l'IA du cellulaire) : disponible sur ce cellulaire.
+NanoDownloadable = Gemini Nano (l'IA du cellulaire) : pris en charge, mais Android doit encore le télécharger.
+NanoUnavailable = Gemini Nano (l'IA du cellulaire) : ce cellulaire le prend pas en charge. Les fonctions concernées marchent sans IA, ou avec ta clé d'une IA en ligne.
 """

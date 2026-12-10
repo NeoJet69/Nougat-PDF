@@ -16,6 +16,15 @@ interface Transcriber {
     fun start(language: String, onPartial: (String) -> Unit, onFinal: (String) -> Unit, onError: (String) -> Unit)
 
     fun stop()
+
+    /** Vrai si la plateforme sait telecharger la langue de reconnaissance (Android). */
+    val canInstallLanguage: Boolean get() = false
+
+    /**
+     * Lance le telechargement de la langue [language], ou ouvre les reglages vocaux du telephone.
+     * Vrai si un telechargement a demarre, faux si seuls les reglages se sont ouverts.
+     */
+    fun installLanguage(language: String): Boolean = false
 }
 
 /** Une phrase dite par la personne [speaker] (0, 1, 2...) a [seconds] secondes du debut. */

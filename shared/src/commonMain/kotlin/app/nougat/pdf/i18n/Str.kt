@@ -116,4 +116,6 @@ enum class Str {
     ToolsTitle, ToolsPages, ToolsText, ToolsConvert, ToolsFill, ToolsSecurity,
     ExportMarkdownAi,
     SignRotate,
+    VoiceDownloadLanguage, VoiceDownloadStarted, VoiceOnlineNote,
+    NanoAvailable, NanoDownloadable, NanoUnavailable,
 }

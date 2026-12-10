@@ -766,4 +766,10 @@ ToolsFill = Completare și măsurare
 ToolsSecurity = Confidențialitate
 ExportMarkdownAi = Markdown cu IA (scanări și formule)
 SignRotate = Pentru mai mult spațiu, rotește telefonul în orizontal.
+VoiceDownloadLanguage = Descarcă limba
+VoiceDownloadStarted = Descărcarea limbii a pornit. Încearcă din nou peste un minut.
+VoiceOnlineNote = Limba nu este descărcată: recunoașterea trece prin Internet (Google).
+NanoAvailable = Gemini Nano (IA telefonului): disponibil pe acest telefon.
+NanoDownloadable = Gemini Nano (IA telefonului): acceptat, dar Android trebuie încă să îl descarce.
+NanoUnavailable = Gemini Nano (IA telefonului): acest telefon nu îl acceptă. Funcțiile respective merg fără IA sau cu cheia ta pentru o IA online.
 """

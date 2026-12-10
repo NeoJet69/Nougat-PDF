@@ -26,6 +26,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -127,7 +128,9 @@ fun VoiceNotesDialog(state: ViewerState) {
                     }
                 }
                 CheckRow(tr(Str.VoiceAddSummary), v.summarize) { v.summarize = it }
+                DeviceAiNote(state)
                 v.warning?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                if (v.languageMissing) OutlinedButton(onClick = state::installVoiceLanguage) { Text(tr(Str.VoiceDownloadLanguage)) }
                 Text(tr(Str.VoicePrivacy), style = MaterialTheme.typography.bodySmall, color = LocalNougatPalette.current.muted)
                 Box(Modifier.height(2.dp))
             }

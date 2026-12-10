@@ -766,4 +766,10 @@ ToolsFill = التعبئة والقياس
 ToolsSecurity = الخصوصية
 ExportMarkdownAi = Markdown بالذكاء الاصطناعي (المستندات الممسوحة والصيغ)
 SignRotate = لمساحة أكبر، أدر الهاتف إلى الوضع الأفقي.
+VoiceDownloadLanguage = تنزيل اللغة
+VoiceDownloadStarted = بدأ تنزيل اللغة. حاول مرة أخرى بعد دقيقة.
+VoiceOnlineNote = اللغة غير منزّلة: يتم التعرف عبر الإنترنت (Google).
+NanoAvailable = Gemini Nano (ذكاء الهاتف الاصطناعي): متاح على هذا الهاتف.
+NanoDownloadable = Gemini Nano (ذكاء الهاتف الاصطناعي): مدعوم، لكن على أندرويد تنزيله بعد.
+NanoUnavailable = Gemini Nano (ذكاء الهاتف الاصطناعي): هذا الهاتف لا يدعمه. تعمل هذه الوظائف بدون ذكاء اصطناعي أو بمفتاحك الخاص لذكاء اصطناعي عبر الإنترنت.
 """

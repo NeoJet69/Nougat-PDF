@@ -766,4 +766,10 @@ ToolsFill = Remplir et mesurer
 ToolsSecurity = Confidentialité
 ExportMarkdownAi = Markdown cù l'IA (scansioni è formule)
 SignRotate = Per più spaziu, giratevi u telefuninu in orizzuntale.
+VoiceDownloadLanguage = Scaricà a lingua
+VoiceDownloadStarted = U scaricamentu di a lingua hè principiatu. Pruvate torna trà un minutu.
+VoiceOnlineNote = Lingua micca scaricata : u ricunniscimentu passa per Internet (Google).
+NanoAvailable = Gemini Nano (l'IA di u telefuninu) : dispunibule nantu à stu telefuninu.
+NanoDownloadable = Gemini Nano (l'IA di u telefuninu) : suppurtatu, ma Android deve scaricallu ancu.
+NanoUnavailable = Gemini Nano (l'IA di u telefuninu) : stu telefuninu ùn u suppurta micca. E funzioni ci vanu senza IA, o cù a vostra chjave d'una IA in linea.
 """

@@ -765,4 +765,10 @@ ToolsFill = Doldur ve ölç
 ToolsSecurity = Gizlilik
 ExportMarkdownAi = Yapay zekâ ile Markdown (taramalar ve formüller)
 SignRotate = Daha fazla yer için telefonunuzu yatay çevirin.
+VoiceDownloadLanguage = Dili indir
+VoiceDownloadStarted = Dil indirmesi başladı. Bir dakika sonra yeniden deneyin.
+VoiceOnlineNote = Dil indirilmemiş: tanıma İnternet üzerinden yapılıyor (Google).
+NanoAvailable = Gemini Nano (telefonun yapay zekâsı): bu telefonda kullanılabilir.
+NanoDownloadable = Gemini Nano (telefonun yapay zekâsı): destekleniyor, ancak Android'in henüz indirmesi gerekiyor.
+NanoUnavailable = Gemini Nano (telefonun yapay zekâsı): bu telefon onu desteklemiyor. İlgili işlevler yapay zekâ olmadan ya da çevrimiçi bir yapay zekâ için kendi anahtarınızla çalışır.
 """

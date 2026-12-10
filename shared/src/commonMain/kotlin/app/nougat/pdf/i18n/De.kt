@@ -765,4 +765,10 @@ ToolsFill = Ausfüllen und messen
 ToolsSecurity = Vertraulichkeit
 ExportMarkdownAi = Markdown mit KI (Scans und Formeln)
 SignRotate = Für mehr Platz drehen Sie das Telefon quer.
+VoiceDownloadLanguage = Sprache herunterladen
+VoiceDownloadStarted = Download der Sprache gestartet. Versuchen Sie es in einer Minute erneut.
+VoiceOnlineNote = Sprache nicht heruntergeladen: Die Erkennung läuft über das Internet (Google).
+NanoAvailable = Gemini Nano (die KI des Telefons): auf diesem Telefon verfügbar.
+NanoDownloadable = Gemini Nano (die KI des Telefons): unterstützt, Android muss es noch herunterladen.
+NanoUnavailable = Gemini Nano (die KI des Telefons): Dieses Telefon unterstützt es nicht. Die betroffenen Funktionen laufen ohne KI oder mit Ihrem Schlüssel für eine Online-KI.
 """

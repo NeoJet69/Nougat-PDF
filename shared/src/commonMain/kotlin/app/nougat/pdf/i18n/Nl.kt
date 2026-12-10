@@ -765,4 +765,10 @@ ToolsFill = Invullen en meten
 ToolsSecurity = Vertrouwelijkheid
 ExportMarkdownAi = Markdown met AI (scans en formules)
 SignRotate = Draai je telefoon voor meer ruimte horizontaal.
+VoiceDownloadLanguage = Taal downloaden
+VoiceDownloadStarted = Download van de taal gestart. Probeer het over een minuut opnieuw.
+VoiceOnlineNote = Taal niet gedownload: de herkenning loopt via internet (Google).
+NanoAvailable = Gemini Nano (de AI van de telefoon): beschikbaar op deze telefoon.
+NanoDownloadable = Gemini Nano (de AI van de telefoon): ondersteund, maar Android moet het nog downloaden.
+NanoUnavailable = Gemini Nano (de AI van de telefoon): deze telefoon ondersteunt het niet. Deze functies werken zonder AI, of met je eigen sleutel voor een online AI.
 """

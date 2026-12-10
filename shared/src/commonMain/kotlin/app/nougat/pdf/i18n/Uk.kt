@@ -765,4 +765,10 @@ ToolsFill = Заповнити й виміряти
 ToolsSecurity = Конфіденційність
 ExportMarkdownAi = Markdown за допомогою ШІ (скани та формули)
 SignRotate = Для більшого місця поверніть телефон горизонтально.
+VoiceDownloadLanguage = Завантажити мову
+VoiceDownloadStarted = Завантаження мови почалося. Спробуйте ще раз за хвилину.
+VoiceOnlineNote = Мову не завантажено: розпізнавання йде через Інтернет (Google).
+NanoAvailable = Gemini Nano (ШІ телефона): доступний на цьому телефоні.
+NanoDownloadable = Gemini Nano (ШІ телефона): підтримується, але Android ще має його завантажити.
+NanoUnavailable = Gemini Nano (ШІ телефона): цей телефон його не підтримує. Ці функції працюють без ШІ або з вашим ключем онлайн-ШІ.
 """

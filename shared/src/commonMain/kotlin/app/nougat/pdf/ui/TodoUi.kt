@@ -40,6 +40,7 @@ fun TodoDialog(state: ViewerState) {
         title = { Text(tr(Str.Todo)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                DeviceAiNote(state)
                 when {
                     todo.working -> {
                         Text(tr(Str.TodoReading), style = MaterialTheme.typography.bodyMedium)

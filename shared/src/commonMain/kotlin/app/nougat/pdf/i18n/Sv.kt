@@ -765,4 +765,10 @@ ToolsFill = Fyll i och mät
 ToolsSecurity = Sekretess
 ExportMarkdownAi = Markdown med AI (skanningar och formler)
 SignRotate = För mer plats, vrid telefonen till liggande läge.
+VoiceDownloadLanguage = Ladda ner språket
+VoiceDownloadStarted = Nedladdningen av språket har startat. Försök igen om en minut.
+VoiceOnlineNote = Språket är inte nedladdat: igenkänningen går via internet (Google).
+NanoAvailable = Gemini Nano (telefonens AI): finns på den här telefonen.
+NanoDownloadable = Gemini Nano (telefonens AI): stöds, men Android måste ännu ladda ner det.
+NanoUnavailable = Gemini Nano (telefonens AI): den här telefonen stöder det inte. Funktionerna fungerar utan AI, eller med din egen nyckel till en AI online.
 """

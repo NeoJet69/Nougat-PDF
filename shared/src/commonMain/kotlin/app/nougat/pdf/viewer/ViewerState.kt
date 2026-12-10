@@ -972,6 +972,16 @@ class ViewerState(
         voice.open = true
     }
 
+    /** Bouton « Telecharger la langue » : lance le telechargement, ou ouvre les reglages vocaux. */
+    fun installVoiceLanguage() {
+        val t = engine.transcriber ?: return
+        if (t.installLanguage(speechLanguage())) {
+            voice.warning = null
+            voice.languageMissing = false
+            toast = tr(Str.VoiceDownloadStarted)
+        }
+    }
+
     fun startRecording() {
         val t = engine.transcriber ?: return
         scope.launch {
@@ -980,6 +990,7 @@ class ViewerState(
                 return@launch
             }
             voice.warning = null
+            voice.languageMissing = false
             voice.recording = true
             t.start(
                 speechLanguage(),
@@ -996,7 +1007,12 @@ class ViewerState(
                             code == "permission" -> { voice.warning = tr(Str.VoiceNoPermission); stopRecording() }
                             code == "no-recognizer" -> { voice.warning = tr(Str.VoiceUnavailable); stopRecording() }
                             code.startsWith("lang:") -> voice.warning = tr(Str.VoiceOtherLanguage, code.removePrefix("lang:"))
-                            code == "lang" -> { voice.warning = tr(Str.VoiceLanguageMissing); stopRecording() }
+                            code == "online" -> voice.warning = tr(Str.VoiceOnlineNote)
+                            code == "lang" -> {
+                                voice.warning = tr(Str.VoiceLanguageMissing)
+                                voice.languageMissing = t.canInstallLanguage
+                                stopRecording()
+                            }
                             else -> { voice.warning = tr(Str.VoiceUnavailable) + "\n" + code; stopRecording() }
                         }
                     }

@@ -765,4 +765,10 @@ ToolsFill = Заполнить и измерить
 ToolsSecurity = Конфиденциальность
 ExportMarkdownAi = Markdown с помощью ИИ (сканы и формулы)
 SignRotate = Для большего места поверните телефон горизонтально.
+VoiceDownloadLanguage = Скачать язык
+VoiceDownloadStarted = Загрузка языка началась. Повторите через минуту.
+VoiceOnlineNote = Язык не загружен: распознавание идёт через Интернет (Google).
+NanoAvailable = Gemini Nano (ИИ телефона): доступен на этом телефоне.
+NanoDownloadable = Gemini Nano (ИИ телефона): поддерживается, но Android ещё должен его загрузить.
+NanoUnavailable = Gemini Nano (ИИ телефона): этот телефон его не поддерживает. Эти функции работают без ИИ или с вашим ключом онлайн-ИИ.
 """
