@@ -764,4 +764,5 @@ ToolsConvert = Omzetten en vergelijken
 ToolsFill = Invullen en meten
 ToolsSecurity = Vertrouwelijkheid
 ExportMarkdownAi = Markdown met AI (scans en formules)
+SignRotate = Draai je telefoon voor meer ruimte horizontaal.
 """

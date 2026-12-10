@@ -764,4 +764,5 @@ ToolsConvert = Konwertuj i porównuj
 ToolsFill = Wypełnij i zmierz
 ToolsSecurity = Poufność
 ExportMarkdownAi = Markdown z AI (skany i wzory)
+SignRotate = Aby mieć więcej miejsca, obróć telefon poziomo.
 """

@@ -764,4 +764,5 @@ ToolsConvert = 转换和比较
 ToolsFill = 填写和测量
 ToolsSecurity = 保密
 ExportMarkdownAi = 用 AI 导出 Markdown（扫描件和公式）
+SignRotate = 想要更大的空间，请横向持握手机。
 """

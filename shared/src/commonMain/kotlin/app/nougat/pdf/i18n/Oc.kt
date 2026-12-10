@@ -765,4 +765,5 @@ ToolsConvert = Convertir et comparer
 ToolsFill = Remplir et mesurer
 ToolsSecurity = Confidentialité
 ExportMarkdownAi = Markdown amb l'IA (escanatges e formulas)
+SignRotate = Per mai de plaça, virar lo telefòn en orizontal.
 """

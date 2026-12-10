@@ -764,4 +764,5 @@ ToolsConvert = Convert and compare
 ToolsFill = Fill in and measure
 ToolsSecurity = Privacy
 ExportMarkdownAi = Markdown with AI (scans and formulas)
+SignRotate = For more room, turn your phone sideways.
 """

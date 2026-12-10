@@ -765,4 +765,5 @@ ToolsConvert = Convertir et comparer
 ToolsFill = Remplir et mesurer
 ToolsSecurity = Confidentialité
 ExportMarkdownAi = Markdown gant an IA (skanadennoù ha formulennoù)
+SignRotate = Evit kaout muioc'h a blas, troit ho pellgomz a-led.
 """

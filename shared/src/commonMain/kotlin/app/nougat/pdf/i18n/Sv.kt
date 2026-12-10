@@ -764,4 +764,5 @@ ToolsConvert = Konvertera och jämför
 ToolsFill = Fyll i och mät
 ToolsSecurity = Sekretess
 ExportMarkdownAi = Markdown med AI (skanningar och formler)
+SignRotate = För mer plats, vrid telefonen till liggande läge.
 """

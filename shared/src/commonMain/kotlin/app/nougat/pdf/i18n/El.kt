@@ -764,4 +764,5 @@ ToolsConvert = Μετατροπή και σύγκριση
 ToolsFill = Συμπλήρωση και μέτρηση
 ToolsSecurity = Απόρρητο
 ExportMarkdownAi = Markdown με τεχνητή νοημοσύνη (σαρώσεις και τύποι)
+SignRotate = Για περισσότερο χώρο, γυρίστε το τηλέφωνο οριζόντια.
 """

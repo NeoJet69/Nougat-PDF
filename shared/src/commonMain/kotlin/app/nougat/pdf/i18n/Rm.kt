@@ -765,4 +765,5 @@ ToolsConvert = Umwandeln und vergleichen
 ToolsFill = Ausfüllen und messen
 ToolsSecurity = Vertraulichkeit
 ExportMarkdownAi = Markdown cun l'IA (scans e formulas)
+SignRotate = Per dapli spazi, turnai il telefon en urizontala.
 """

@@ -764,4 +764,5 @@ ToolsConvert = Dönüştür ve karşılaştır
 ToolsFill = Doldur ve ölç
 ToolsSecurity = Gizlilik
 ExportMarkdownAi = Yapay zekâ ile Markdown (taramalar ve formüller)
+SignRotate = Daha fazla yer için telefonunuzu yatay çevirin.
 """

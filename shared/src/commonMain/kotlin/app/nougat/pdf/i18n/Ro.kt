@@ -765,4 +765,5 @@ ToolsConvert = Conversie și comparare
 ToolsFill = Completare și măsurare
 ToolsSecurity = Confidențialitate
 ExportMarkdownAi = Markdown cu IA (scanări și formule)
+SignRotate = Pentru mai mult spațiu, rotește telefonul în orizontal.
 """

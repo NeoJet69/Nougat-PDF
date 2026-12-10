@@ -768,4 +768,5 @@ ToolsConvert = Convertir et comparer
 ToolsFill = Remplir et mesurer
 ToolsSecurity = Confidentialité
 ExportMarkdownAi = Markdown par l'IA (scans et formules)
+SignRotate = Pour plus de place, tournez le téléphone à l'horizontale.
 """

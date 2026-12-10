@@ -115,4 +115,5 @@ enum class Str {
     PcReceive, PcReceiveHint, PcSend, PcReceiving, PcSending, PcSent, PcNoDocument, PcUnreachable, PcLinkWrong,
     ToolsTitle, ToolsPages, ToolsText, ToolsConvert, ToolsFill, ToolsSecurity,
     ExportMarkdownAi,
+    SignRotate,
 }

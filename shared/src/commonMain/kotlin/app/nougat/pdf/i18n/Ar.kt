@@ -765,4 +765,5 @@ ToolsConvert = التحويل والمقارنة
 ToolsFill = التعبئة والقياس
 ToolsSecurity = الخصوصية
 ExportMarkdownAi = Markdown بالذكاء الاصطناعي (المستندات الممسوحة والصيغ)
+SignRotate = لمساحة أكبر، أدر الهاتف إلى الوضع الأفقي.
 """

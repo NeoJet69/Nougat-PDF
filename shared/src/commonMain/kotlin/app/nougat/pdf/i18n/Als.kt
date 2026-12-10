@@ -765,4 +765,5 @@ ToolsConvert = Umwandeln und vergleichen
 ToolsFill = Ausfüllen und messen
 ToolsSecurity = Vertraulichkeit
 ExportMarkdownAi = Markdown mit KI (Scans un Formle)
+SignRotate = Fir meh Platz dräihe Si s Telefon quer.
 """
