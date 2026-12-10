@@ -52,7 +52,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 : code reduit et obscurci (Google Play demande au moins 25 % de code obscurci).
+            // Regles propres aux bibliotheques dans proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Google Play : les symboles du code natif (Tesseract, ML Kit) vont dans l'AAB, pour
             // lire les rapports de plantage dans la Play Console.
             ndk {
