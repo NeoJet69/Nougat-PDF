@@ -121,6 +121,10 @@
 - [ ] Norton bloque l'installateur non signé (erreur « Error writing to file », puis code 2932) :
       signaler le faux positif à Norton à chaque version, et à terme signer l'installateur
       (certificat de signature de code, à brancher dans la CI).
+      SignPath Foundation (gratuit) : candidature refusée le 22.12.2026, projet pas encore assez connu
+      (étoiles, articles, discussions). On peut redéposer plus tard. Autres pistes : abonnement SignPath
+      payant, certificat de signature de code du commerce, ou Microsoft Store (signé par Microsoft).
+      Le brouillon de CI reste sur la branche claude/signpath-signing.
 - [x] Lien direct vers chaque fichier dans les notes de version (la CI remplace __VERSION__ dans
       .github/release-notes.md au moment de la release).
 
