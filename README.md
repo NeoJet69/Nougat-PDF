@@ -315,6 +315,23 @@ Commandes utiles :
 
 Sans SDK Android, ajouter `-Pnougat.desktopOnly=true` pour ne construire que la version ordinateur.
 
+## Soutenir Nougat PDF
+
+Nougat PDF est gratuit, sans pub, et il le restera : je veux qu'il soit gratuit pour tout le monde.
+
+Un point reste payant pour un petit projet : la signature du programme Windows. Sans elle,
+Windows et certains antivirus (Norton par exemple) affichent un avertissement à l'installation.
+Les programmes de signature gratuits (comme celui de SignPath Foundation, qui a refusé ma
+candidature) ne s'ouvrent qu'aux projets déjà connus.
+
+Si Nougat PDF vous est utile, vous pouvez l'aider à se faire connaître :
+
+- mettre une **étoile** ⭐ sur cette page GitHub ;
+- **télécharger** l'app et **en parler autour de vous** ;
+- signaler les bugs et proposer des idées dans les « Issues ».
+
+Merci : chaque étoile aide Nougat PDF à rester gratuit.
+
 ## Licence
 
 Nougat PDF est un logiciel libre sous **licence MIT** (voir le fichier [LICENSE](LICENSE)) :
